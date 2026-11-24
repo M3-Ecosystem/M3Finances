@@ -19,6 +19,8 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.IosShare
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -49,6 +51,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.naveenapps.expensemanager.core.model.PiSpiAlias
+import com.naveenapps.expensemanager.feature.settings.R
 import org.koin.compose.viewmodel.koinViewModel
 
 private data class PiSpiInstitution(
@@ -163,7 +166,7 @@ fun PiSpiAliasesScreen(
                                 Text("Partager")
                             }
                             TextButton(enabled = PiSpiQrCode.isValidShid(alias.shid), onClick = { qrAlias = alias }) {
-                                Icon(Icons.Outlined.QrCode2, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Text("▦", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                 Text("QR")
                             }
                         }
