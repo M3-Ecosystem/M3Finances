@@ -15,4 +15,5 @@ dependencies {
     implementation(project(":feature:reminder"))
     implementation(project(":feature:theme"))
     implementation(project(":feature:language"))
+    implementation("com.google.zxing:core:3.5.3")
 }
