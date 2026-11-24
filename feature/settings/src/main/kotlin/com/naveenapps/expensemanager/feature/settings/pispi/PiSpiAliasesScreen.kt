@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,10 +16,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -33,6 +36,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -43,6 +47,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -332,35 +337,109 @@ private fun InstitutionPickerDialog(
     onSelect: (PiSpiInstitution) -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
+    val categories = listOf("Banque", "Mobile Money / Fintech", "Microfinance / Autres")
     val matches = remember(query) {
-        piSpiInstitutions.filter { it.name.contains(query.trim(), ignoreCase = true) }
+        piSpiInstitutions.filter {
+            it.name.contains(query.trim(), ignoreCase = true) ||
+                it.category.contains(query.trim(), ignoreCase = true)
+        }
+    }
+    val groupedMatches = remember(matches) {
+        categories.mapNotNull { category ->
+            matches.filter { it.category == category }
+                .takeIf { it.isNotEmpty() }
+                ?.let { category to it }
+        }
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Choisir un établissement") },
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("Choisir un établissement")
+                Text(
+                    "${matches.size} établissement(s) disponible(s)",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Rechercher") },
+                    label = { Text("Rechercher un établissement") },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     singleLine = true,
                 )
-                if (matches.isEmpty()) {
-                    Text("Aucun établissement trouvé.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (groupedMatches.isEmpty()) {
+                    Text(
+                        "Aucun établissement trouvé.",
+                        modifier = Modifier.padding(vertical = 20.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 } else {
                     LazyColumn(
-                        modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 390.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
-                        items(matches, key = { it.id }) { institution ->
-                            TextButton(
-                                onClick = { onSelect(institution) },
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Text(institution.name, modifier = Modifier.fillMaxWidth())
+                        groupedMatches.forEach { (category, institutions) ->
+                            item(key = "header-$category") {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 12.dp, bottom = 5.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        when (category) {
+                                            "Banque" -> "BANQUES"
+                                            "Mobile Money / Fintech" -> "MOBILE MONEY & FINTECH"
+                                            else -> "MICROFINANCE & AUTRES"
+                                        },
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                    Text(
+                                        institutions.size.toString(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            items(institutions, key = { it.id }) { institution ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { onSelect(institution) }
+                                        .padding(vertical = 7.dp, horizontal = 3.dp),
+                                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    InstitutionLogoFallback(institution)
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            institution.name,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.Medium,
+                                        )
+                                        Text(
+                                            institution.category,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    Icon(
+                                        imageVector = Icons.Default.ChevronRight,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                        tint = MaterialTheme.colorScheme.outline,
+                                    )
+                                }
                             }
                         }
                     }
@@ -369,4 +448,40 @@ private fun InstitutionPickerDialog(
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Fermer") } },
     )
+}
+
+@Composable
+private fun InstitutionLogoFallback(institution: PiSpiInstitution) {
+    val background = when (institution.category) {
+        "Banque" -> Color(0xFFE8EEF8)
+        "Mobile Money / Fintech" -> Color(0xFFE5F3EC)
+        else -> Color(0xFFFFF0DA)
+    }
+    val foreground = when (institution.category) {
+        "Banque" -> Color(0xFF315A91)
+        "Mobile Money / Fintech" -> Color(0xFF24734B)
+        else -> Color(0xFF98611F)
+    }
+    val initials = institution.name
+        .split(Regex("\\s+"))
+        .filter { it.isNotBlank() }
+        .take(2)
+        .mapNotNull { it.firstOrNull()?.uppercaseChar() }
+        .joinToString("")
+        .take(2)
+
+    Surface(
+        modifier = Modifier.size(42.dp),
+        shape = CircleShape,
+        color = background,
+    ) {
+        Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
+            Text(
+                initials,
+                color = foreground,
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp,
+            )
+        }
+    }
 }
