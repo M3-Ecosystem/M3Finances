@@ -409,3 +409,27 @@ internal val MIGRATION_21_22 = object : Migration(21, 22) {
         )
     }
 }
+
+
+/** Adds the PI-SPI alias directory after installment plans (schema 22). */
+internal val MIGRATION_22_23 = object : Migration(22, 23) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `pi_spi_alias` (" +
+                "`id` TEXT NOT NULL, " +
+                "`display_name` TEXT NOT NULL, " +
+                "`institution_id` TEXT NOT NULL, " +
+                "`institution_name` TEXT NOT NULL, " +
+                "`institution_category` TEXT NOT NULL, " +
+                "`phone` TEXT NOT NULL, " +
+                "`shid` TEXT NOT NULL, " +
+                "`created_at` INTEGER NOT NULL, " +
+                "`updated_at` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`id`))"
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_pi_spi_alias_institution_id` " +
+                "ON `pi_spi_alias` (`institution_id`)"
+        )
+    }
+}
