@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
+      - arena/42e82d05-m3finances
   # Permet de compiler n'importe quelle branche à la demande (utile pour
   # valider une PR avant merge, et pour les branches d'agent).
   workflow_dispatch:
