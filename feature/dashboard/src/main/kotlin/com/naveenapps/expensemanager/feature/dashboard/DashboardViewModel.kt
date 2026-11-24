@@ -339,6 +339,7 @@ class DashboardViewModel(
             DashboardAction.OpenPendingTransactions -> openPendingTransactions()
             DashboardAction.OpenChat -> openChat()
             DashboardAction.OpenCalendar -> openCalendar()
+            DashboardAction.OpenPiSpiAliases -> appComposeNavigator.navigate(ExpenseManagerScreens.PiSpiAliases)
             DashboardAction.OnRequiredIncomeClick -> {
                 if (_state.value.isCurrentMonth && !_state.value.isRequiredIncomeAligned) {
                     _state.update { it.copy(showRequiredIncomeConfirmation = true) }
