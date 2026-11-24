@@ -10,6 +10,7 @@ import com.naveenapps.expensemanager.core.database.dao.CategoryDao
 import com.naveenapps.expensemanager.core.database.dao.DebtDao
 import com.naveenapps.expensemanager.core.database.dao.DebtReminderDao
 import com.naveenapps.expensemanager.core.database.dao.PendingTransactionDao
+import com.naveenapps.expensemanager.core.database.dao.PiSpiAliasDao
 import com.naveenapps.expensemanager.core.database.dao.RecurringTransactionDao
 import com.naveenapps.expensemanager.core.database.dao.InstallmentPlanDao
 import com.naveenapps.expensemanager.core.database.dao.SavingsGoalDao
@@ -18,6 +19,7 @@ import com.naveenapps.expensemanager.core.database.dao.ShoppingListItemDao
 import com.naveenapps.expensemanager.core.database.dao.TransactionDao
 import com.naveenapps.expensemanager.core.datastore.CloudSyncDataStore
 import com.naveenapps.expensemanager.core.database.entity.BudgetEntity
+import com.naveenapps.expensemanager.core.database.entity.PiSpiAliasEntity
 import com.naveenapps.expensemanager.core.model.CloudSyncOutcome
 import com.naveenapps.expensemanager.core.model.CloudSyncResolution
 import com.naveenapps.expensemanager.core.model.Resource
@@ -74,6 +76,7 @@ class CloudBackupRepositoryImpl(
     private val shoppingListDao: ShoppingListDao,
     private val shoppingListItemDao: ShoppingListItemDao,
     private val pendingTransactionDao: PendingTransactionDao,
+    private val piSpiAliasDao: PiSpiAliasDao,
     private val cloudSyncDataStore: CloudSyncDataStore,
     private val cloudAppSettingsSync: CloudAppSettingsSync,
 ) : CloudBackupRepository {
@@ -273,6 +276,12 @@ class CloudBackupRepositoryImpl(
                 idOf = { it.id },
                 toMap = { it.toFirestoreMap() },
             )
+            syncCollection(
+                collectionRef = userRoot.collection(PI_SPI_ALIASES),
+                localRows = piSpiAliasDao.getAll(),
+                idOf = { it.id },
+                toMap = { it.toFirestoreMap() },
+            )
 
             userRoot.collection(SETTINGS).document(APP_SETTINGS)
                 .set(cloudAppSettingsSync.read())
@@ -401,6 +410,9 @@ class CloudBackupRepositoryImpl(
         val pendingTransactions = root.collection(PENDING_TRANSACTIONS).get().await().documents.map { doc ->
             pendingTransactionEntityFromFirestoreMap(doc.id, doc.data.orEmpty())
         }
+        val piSpiAliases = root.collection(PI_SPI_ALIASES).get().await().documents.map { doc ->
+            piSpiAliasEntityFromFirestoreMap(doc.id, doc.data.orEmpty())
+        }
         val appSettings = root.collection(SETTINGS).document(APP_SETTINGS).get().await()
 
         database.withTransaction {
@@ -417,6 +429,7 @@ class CloudBackupRepositoryImpl(
             shoppingListItemDao.deleteAll()
             shoppingListDao.deleteAll()
             pendingTransactionDao.deleteAll()
+            piSpiAliasDao.deleteAll()
             categoryDao.deleteAll()
             accountDao.deleteAll()
 
@@ -435,6 +448,7 @@ class CloudBackupRepositoryImpl(
             shoppingLists.forEach { shoppingListDao.insert(it) }
             shoppingListItems.forEach { shoppingListItemDao.insert(it) }
             pendingTransactions.forEach { pendingTransactionDao.insert(it) }
+            piSpiAliases.forEach { piSpiAliasDao.upsert(it) }
         }
 
         if (appSettings.exists()) {
@@ -481,6 +495,7 @@ class CloudBackupRepositoryImpl(
                 userRoot.collection(PENDING_TRANSACTIONS),
                 snapshotRoot.collection(PENDING_TRANSACTIONS),
             )
+            copyCollection(userRoot.collection(PI_SPI_ALIASES), snapshotRoot.collection(PI_SPI_ALIASES))
             copyCollection(
                 userRoot.collection(SETTINGS),
                 snapshotRoot.collection(SETTINGS),
@@ -552,7 +567,7 @@ class CloudBackupRepositoryImpl(
         val subcollections = listOf(
             ACCOUNTS, CATEGORIES, TRANSACTIONS, TRANSACTION_SPLIT_ITEMS, BUDGETS,
             DEBTS, DEBT_REMINDERS, SAVINGS_GOALS, INSTALLMENT_PLANS, RECURRING_TRANSACTIONS,
-            SHOPPING_LISTS, SHOPPING_LIST_ITEMS, PENDING_TRANSACTIONS, SETTINGS, META,
+            SHOPPING_LISTS, SHOPPING_LIST_ITEMS, PENDING_TRANSACTIONS, PI_SPI_ALIASES, SETTINGS, META,
         )
         subcollections.forEach { name ->
             snapshotRef.collection(name).get().await().documents.chunked(400).forEach { chunk ->
@@ -593,6 +608,7 @@ class CloudBackupRepositoryImpl(
         private const val SHOPPING_LISTS = "shopping_lists"
         private const val SHOPPING_LIST_ITEMS = "shopping_list_items"
         private const val PENDING_TRANSACTIONS = "pending_transactions"
+        private const val PI_SPI_ALIASES = "pi_spi_aliases"
         private const val SETTINGS = "settings"
         private const val APP_SETTINGS = "app"
         private const val META = "meta"
