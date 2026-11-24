@@ -4,6 +4,15 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.border
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -352,101 +361,144 @@ private fun InstitutionPickerDialog(
         }
     }
 
-    AlertDialog(
+    Dialog(
         onDismissRequest = onDismiss,
-        title = {
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("Choisir un établissement")
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 24.dp)
+                .heightIn(max = 640.dp),
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        ) {
+            Column(modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp)) {
                 Text(
-                    "${matches.size} établissement(s) disponible(s)",
-                    style = MaterialTheme.typography.bodySmall,
+                    "Répertoire PI-SPI",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Medium,
+                )
+                Text(
+                    if (matches.size == 1) {
+                        "1 établissement disponible"
+                    } else {
+                        "${matches.size} établissements disponibles"
+                    },
+                    modifier = Modifier.padding(top = 10.dp),
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            }
-        },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Rechercher un établissement") },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp),
+                    placeholder = {
+                        Text(
+                            "Rechercher un établissement…",
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     singleLine = true,
+                    shape = RoundedCornerShape(50),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                    ),
                 )
                 if (groupedMatches.isEmpty()) {
                     Text(
                         "Aucun établissement trouvé.",
-                        modifier = Modifier.padding(vertical = 20.dp),
+                        modifier = Modifier.padding(vertical = 28.dp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
+                    val lastId = groupedMatches.last().second.last().id
                     LazyColumn(
-                        modifier = Modifier.fillMaxWidth().heightIn(max = 390.dp),
-                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f, fill = false),
+                        contentPadding = PaddingValues(bottom = 24.dp),
                     ) {
                         groupedMatches.forEach { (category, institutions) ->
                             item(key = "header-$category") {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = 12.dp, bottom = 5.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                                ) {
-                                    Text(
-                                        when (category) {
-                                            "Banque" -> "BANQUES"
-                                            "Mobile Money / Fintech" -> "MOBILE MONEY & FINTECH"
-                                            else -> "MICROFINANCE & AUTRES"
-                                        },
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        fontWeight = FontWeight.Bold,
-                                    )
-                                    Text(
-                                        institutions.size.toString(),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
+                                Text(
+                                    when (category) {
+                                        "Banque" -> "Banques"
+                                        "Mobile Money / Fintech" -> "Mobile Money et fintechs"
+                                        else -> "Microfinance et autres"
+                                    },
+                                    modifier = Modifier.padding(top = 20.dp, bottom = 6.dp),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Medium,
+                                )
                             }
                             items(institutions, key = { it.id }) { institution ->
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clickable { onSelect(institution) }
-                                        .padding(vertical = 7.dp, horizontal = 3.dp),
+                                        .padding(vertical = 14.dp),
                                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                                 ) {
-                                    InstitutionLogoFallback(institution)
+                                    InstitutionLogo(institution)
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             institution.name,
-                                            style = MaterialTheme.typography.bodyMedium,
+                                            style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Medium,
                                         )
                                         Text(
-                                            institution.category,
-                                            style = MaterialTheme.typography.labelSmall,
+                                            when (institution.category) {
+                                                "Banque" -> "Banque"
+                                                "Mobile Money / Fintech" -> "Mobile Money"
+                                                else -> "Microfinance"
+                                            },
+                                            style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
                                     Icon(
                                         imageVector = Icons.Default.ChevronRight,
                                         contentDescription = null,
-                                        modifier = Modifier.size(16.dp),
-                                        tint = MaterialTheme.colorScheme.outline,
+                                        modifier = Modifier.size(24.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
+                                }
+                                if (institution.id != lastId) {
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                                 }
                             }
                         }
                     }
                 }
             }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Fermer") } },
+        }
+    }
+}
+
+// Ajouter ici les logos : "Ecobank" -> R.drawable.pispi_logo_ecobank, etc.
+private fun institutionLogoRes(institution: PiSpiInstitution): Int? = null
+
+@Composable
+private fun InstitutionLogo(institution: PiSpiInstitution) {
+    val logo = institutionLogoRes(institution)
+    if (logo == null) {
+        InstitutionLogoFallback(institution)
+        return
+    }
+    Image(
+        painter = painterResource(logo),
+        contentDescription = institution.name,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier
+            .size(44.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), RoundedCornerShape(14.dp)),
     )
 }
 
@@ -471,8 +523,8 @@ private fun InstitutionLogoFallback(institution: PiSpiInstitution) {
         .take(2)
 
     Surface(
-        modifier = Modifier.size(42.dp),
-        shape = CircleShape,
+        modifier = Modifier.size(44.dp),
+        shape = RoundedCornerShape(14.dp),
         color = background,
     ) {
         Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
@@ -480,7 +532,7 @@ private fun InstitutionLogoFallback(institution: PiSpiInstitution) {
                 initials,
                 color = foreground,
                 fontWeight = FontWeight.Bold,
-                fontSize = 13.sp,
+                fontSize = 14.sp,
             )
         }
     }
