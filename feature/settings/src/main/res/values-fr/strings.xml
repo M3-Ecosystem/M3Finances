@@ -97,4 +97,6 @@
         <item>credit</item>
         <item>carnet</item>
     </string-array>
+    <string name="pi_spi_aliases">Mes alias PI-SPI</string>
+        <string name="pi_spi_aliases_subtitle">Gérer et partager tes adresses de paiement PI-SPI</string>
 </resources>
