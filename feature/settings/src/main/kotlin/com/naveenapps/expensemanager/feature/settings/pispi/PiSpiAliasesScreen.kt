@@ -319,18 +319,36 @@ private fun AliasEditorDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(displayName, { displayName = it }, label = { Text(stringResource(R.string.pispi_field_name)) }, singleLine = true)
-                OutlinedTextField(
-                    value = selected?.name.orEmpty(),
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text(stringResource(R.string.pispi_field_institution)) },
-                    trailingIcon = { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.pispi_choose_institution)) },
-                    modifier = Modifier.fillMaxWidth().clickable {
-                        keyboardController?.hide()
-                        showInstitutionPicker = true
-                    },
-                    singleLine = true,
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            keyboardController?.hide()
+                            showInstitutionPicker = true
+                        },
+                ) {
+                    OutlinedTextField(
+                        value = selected?.name.orEmpty(),
+                        onValueChange = {},
+                        enabled = false,
+                        label = { Text(stringResource(R.string.pispi_field_institution)) },
+                        trailingIcon = {
+                            Icon(
+                                Icons.Default.Search,
+                                contentDescription = stringResource(R.string.pispi_choose_institution),
+                            )
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                            disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            disabledBorderColor = MaterialTheme.colorScheme.outline,
+                            disabledTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            disabledContainerColor = Color.Transparent,
+                        ),
+                    )
+                }
                 OutlinedTextField(phone, { phone = it }, label = { Text(stringResource(R.string.pispi_field_phone)) }, singleLine = true)
                 OutlinedTextField(
                     shid,
