@@ -1,12 +1,16 @@
 package com.naveenapps.expensemanager.feature.settings.pispi
 
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,16 +23,10 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.IosShare
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.res.painterResource
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -48,8 +46,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.painterResource
+import androidx.core.content.ContextCompat
 import com.naveenapps.expensemanager.core.model.PiSpiAlias
 import com.naveenapps.expensemanager.feature.settings.R
 import org.koin.compose.viewmodel.koinViewModel
@@ -73,7 +76,7 @@ private val piSpiInstitutions = listOf(
     listOf("Touchpoint Financial Services", "Baobab", "Cofina", "Finelle")
         .map { PiSpiInstitution(it.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-'), it, "Microfinance / Autres") }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun PiSpiAliasesScreen(
     viewModel: PiSpiAliasesViewModel = koinViewModel(),
@@ -90,8 +93,15 @@ fun PiSpiAliasesScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Image(painter = painterResource(id = R.drawable.pi_spi_logo), contentDescription = null, modifier = Modifier.size(28.dp))
+                    Row(
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.pi_spi_logo),
+                            contentDescription = "Logo PI-SPI",
+                            modifier = Modifier.size(28.dp),
+                        )
                         Text("Mes alias PI-SPI", color = androidx.compose.ui.graphics.Color(0xFF4A3020))
                     }
                 },
@@ -195,8 +205,19 @@ fun PiSpiAliasesScreen(
         )
     }
     qrAlias?.let { alias ->
-        val qrBitmap = remember(alias.id, alias.shid) {
-            runCatching { PiSpiQrCode.createBitmap(alias.shid) }.getOrNull()
+        val logoBitmap = remember {
+            ContextCompat.getDrawable(context, R.drawable.pi_spi_logo)?.let { drawable ->
+                val width = drawable.intrinsicWidth.coerceAtLeast(1)
+                val height = drawable.intrinsicHeight.coerceAtLeast(1)
+                Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { bitmap ->
+                    val canvas = Canvas(bitmap)
+                    drawable.setBounds(0, 0, width, height)
+                    drawable.draw(canvas)
+                }
+            }
+        }
+        val qrBitmap = remember(alias.id, alias.shid, logoBitmap) {
+            runCatching { PiSpiQrCode.createBitmap(alias.shid, logo = logoBitmap) }.getOrNull()
         }
         AlertDialog(
             onDismissRequest = { qrAlias = null },
@@ -240,7 +261,6 @@ fun PiSpiAliasesScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AliasEditorDialog(
     initial: PiSpiAlias?,
@@ -248,12 +268,13 @@ private fun AliasEditorDialog(
     onSave: (String, PiSpiInstitution, String, String) -> Unit,
 ) {
     var displayName by remember(initial) { mutableStateOf(initial?.displayName.orEmpty()) }
-    var institutionQuery by remember(initial) { mutableStateOf(initial?.institutionName.orEmpty()) }
-    var selected by remember(initial) { mutableStateOf(piSpiInstitutions.firstOrNull { it.id == initial?.institutionId }) }
+    var selected by remember(initial) {
+        mutableStateOf(piSpiInstitutions.firstOrNull { it.id == initial?.institutionId })
+    }
     var phone by remember(initial) { mutableStateOf(initial?.phone.orEmpty()) }
     var shid by remember(initial) { mutableStateOf(initial?.shid.orEmpty()) }
-    var expanded by remember { mutableStateOf(false) }
-    val matches = piSpiInstitutions.filter { it.name.contains(institutionQuery, ignoreCase = true) }
+    var showInstitutionPicker by remember(initial) { mutableStateOf(false) }
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -261,26 +282,27 @@ private fun AliasEditorDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(displayName, { displayName = it }, label = { Text("Nom personnalisé") }, singleLine = true)
-                ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-                    OutlinedTextField(
-                        value = institutionQuery,
-                        onValueChange = { institutionQuery = it; selected = null; expanded = true },
-                        label = { Text("Établissement / opérateur") },
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-                        modifier = Modifier.menuAnchor().fillMaxWidth(),
-                        singleLine = true,
-                    )
-                    ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                        matches.forEach { institution ->
-                            DropdownMenuItem(
-                                text = { Text("${institution.name} · ${institution.category}") },
-                                onClick = { selected = institution; institutionQuery = institution.name; expanded = false },
-                            )
-                        }
-                    }
-                }
+                OutlinedTextField(
+                    value = selected?.name.orEmpty(),
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Établissement / opérateur") },
+                    trailingIcon = { Icon(Icons.Default.Search, contentDescription = "Choisir un établissement") },
+                    modifier = Modifier.fillMaxWidth().clickable {
+                        keyboardController?.hide()
+                        showInstitutionPicker = true
+                    },
+                    singleLine = true,
+                )
                 OutlinedTextField(phone, { phone = it }, label = { Text("Téléphone associé") }, singleLine = true)
-                OutlinedTextField(shid, { shid = it }, label = { Text("Alias PI-SPI (SHID)") }, supportingText = { Text("Format UUID v4 · 36 caractères") }, isError = shid.isNotBlank() && !PiSpiQrCode.isValidShid(shid.trim()), singleLine = true)
+                OutlinedTextField(
+                    shid,
+                    { shid = it },
+                    label = { Text("Alias PI-SPI (SHID)") },
+                    supportingText = { Text("Format UUID v4 · 36 caractères") },
+                    isError = shid.isNotBlank() && !PiSpiQrCode.isValidShid(shid.trim()),
+                    singleLine = true,
+                )
             }
         },
         confirmButton = {
@@ -290,5 +312,61 @@ private fun AliasEditorDialog(
             ) { Text("Enregistrer") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } },
+    )
+
+    if (showInstitutionPicker) {
+        InstitutionPickerDialog(
+            onDismiss = { showInstitutionPicker = false },
+            onSelect = { institution ->
+                selected = institution
+                keyboardController?.hide()
+                showInstitutionPicker = false
+            },
+        )
+    }
+}
+
+@Composable
+private fun InstitutionPickerDialog(
+    onDismiss: () -> Unit,
+    onSelect: (PiSpiInstitution) -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val matches = remember(query) {
+        piSpiInstitutions.filter { it.name.contains(query.trim(), ignoreCase = true) }
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Choisir un établissement") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Rechercher") },
+                    singleLine = true,
+                )
+                if (matches.isEmpty()) {
+                    Text("Aucun établissement trouvé.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        items(matches, key = { it.id }) { institution ->
+                            TextButton(
+                                onClick = { onSelect(institution) },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(institution.name, modifier = Modifier.fillMaxWidth())
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Fermer") } },
     )
 }

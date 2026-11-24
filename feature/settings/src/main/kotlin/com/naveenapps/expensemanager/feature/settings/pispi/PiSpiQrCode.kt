@@ -1,11 +1,18 @@
 package com.naveenapps.expensemanager.feature.settings.pispi
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
 import com.google.zxing.BarcodeFormat
+import com.google.zxing.BinaryBitmap
 import com.google.zxing.EncodeHintType
+import com.google.zxing.RGBLuminanceSource
+import com.google.zxing.qrcode.QRCodeReader
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import com.google.zxing.common.HybridBinarizer
 import java.nio.charset.StandardCharsets
 
 /**
@@ -40,10 +47,10 @@ internal object PiSpiQrCode {
         return payloadWithoutCrc + crc16Ccitt(payloadWithoutCrc)
     }
 
-    fun createBitmap(shid: String, size: Int = 768): Bitmap {
+    fun createBitmap(shid: String, size: Int = 768, logo: Bitmap? = null): Bitmap {
         val payload = buildPayload(shid)
         val hints = mapOf(
-            EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M,
+            EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.H,
             EncodeHintType.MARGIN to 4,
             EncodeHintType.CHARACTER_SET to StandardCharsets.UTF_8.name(),
         )
@@ -54,10 +61,45 @@ internal object PiSpiQrCode {
                 pixels[y * size + x] = if (matrix[x, y]) Color.BLACK else Color.WHITE
             }
         }
-        return Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).apply {
-            setPixels(pixels, 0, size, 0, 0, size, size)
-        }
+        val baseBitmap = Bitmap.createBitmap(pixels, size, size, Bitmap.Config.ARGB_8888)
+        if (logo == null) return baseBitmap
+
+        val brandedBitmap = baseBitmap.copy(Bitmap.Config.ARGB_8888, true)
+        val canvas = Canvas(brandedBitmap)
+        val center = size / 2f
+        val backingSize = size * 0.205f
+        val logoSize = size * 0.165f
+        val backing = RectF(
+            center - backingSize / 2f,
+            center - backingSize / 2f,
+            center + backingSize / 2f,
+            center + backingSize / 2f,
+        )
+        canvas.drawRoundRect(
+            backing,
+            size * 0.018f,
+            size * 0.018f,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE },
+        )
+        val logoBounds = RectF(
+            center - logoSize / 2f,
+            center - logoSize / 2f,
+            center + logoSize / 2f,
+            center + logoSize / 2f,
+        )
+        canvas.drawBitmap(logo, null, logoBounds, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+
+        return if (decodesTo(brandedBitmap, payload)) brandedBitmap else baseBitmap
     }
+
+    private fun decodesTo(bitmap: Bitmap, expectedPayload: String): Boolean = runCatching {
+        val size = bitmap.width
+        val pixels = IntArray(size * size)
+        bitmap.getPixels(pixels, 0, size, 0, 0, size, size)
+        val source = RGBLuminanceSource(size, size, pixels)
+        val decoded = QRCodeReader().decode(BinaryBitmap(HybridBinarizer(source)))
+        decoded.text == expectedPayload
+    }.getOrDefault(false)
 
     private fun tlv(tag: String, value: String): String =
         tag + value.length.toString().padStart(2, '0') + value
