@@ -9,6 +9,7 @@ import com.naveenapps.expensemanager.core.database.dao.CategoryDao
 import com.naveenapps.expensemanager.core.database.dao.DebtDao
 import com.naveenapps.expensemanager.core.database.dao.DebtReminderDao
 import com.naveenapps.expensemanager.core.database.dao.EnvelopeDao
+import com.naveenapps.expensemanager.core.database.dao.PiSpiAliasDao
 import com.naveenapps.expensemanager.core.database.dao.SavingsGoalDao
 import com.naveenapps.expensemanager.core.database.dao.ShoppingListDao
 import com.naveenapps.expensemanager.core.database.dao.ShoppingListItemDao
@@ -23,6 +24,7 @@ import com.naveenapps.expensemanager.core.database.entity.DebtEntity
 import com.naveenapps.expensemanager.core.database.entity.DebtReminderEntity
 import com.naveenapps.expensemanager.core.database.entity.EnvelopeEntity
 import com.naveenapps.expensemanager.core.database.entity.PendingNotificationProcessingEntity
+import com.naveenapps.expensemanager.core.database.entity.PiSpiAliasEntity
 import com.naveenapps.expensemanager.core.database.entity.SavingsGoalEntity
 import com.naveenapps.expensemanager.core.database.entity.ShoppingListEntity
 import com.naveenapps.expensemanager.core.database.entity.ShoppingListItemEntity
@@ -67,8 +69,9 @@ const val DATABASE_FILE_NAME = "expense_manager_database.db"
         com.naveenapps.expensemanager.core.database.entity.PendingTransactionEntity::class,
         EnvelopeEntity::class,
         PendingNotificationProcessingEntity::class,
+        PiSpiAliasEntity::class,
     ],
-    version = 21,
+    version = 22,
     exportSchema = true,
 )
 @TypeConverters(
@@ -109,4 +112,6 @@ abstract class ExpenseManagerDatabase : RoomDatabase() {
     abstract fun envelopeDao(): EnvelopeDao
 
     abstract fun pendingNotificationProcessingDao(): com.naveenapps.expensemanager.core.database.dao.PendingNotificationProcessingDao
+
+    abstract fun piSpiAliasDao(): PiSpiAliasDao
 }

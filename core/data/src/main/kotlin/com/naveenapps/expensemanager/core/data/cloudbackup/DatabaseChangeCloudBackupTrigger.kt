@@ -39,6 +39,7 @@ class DatabaseChangeCloudBackupTrigger(
         "shopping_list",
         "shopping_list_item",
         "pending_transaction",
+        "pi_spi_alias",
     )
 
     private val observer = object : InvalidationTracker.Observer(allTableNames) {

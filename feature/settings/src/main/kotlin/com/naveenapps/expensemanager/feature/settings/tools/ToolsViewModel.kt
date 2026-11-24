@@ -8,6 +8,7 @@ import androidx.compose.material.icons.outlined.CurrencyExchange
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Handshake
 import androidx.compose.material.icons.outlined.Savings
+import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.lifecycle.ViewModel
@@ -34,6 +35,13 @@ class ToolsViewModel(
     init {
         getToolUsageUseCase().onEach { usageMap ->
             val allTools = listOf(
+                ToolItemUiModel(
+                    type = ToolType.PI_SPI_ALIASES,
+                    titleRes = R.string.pi_spi_aliases,
+                    subtitleRes = R.string.pi_spi_aliases_subtitle,
+                    icon = Icons.Outlined.QrCode2,
+                    usageCount = usageMap[ToolType.PI_SPI_ALIASES] ?: 0,
+                ),
                 ToolItemUiModel(
                     type = ToolType.RECURRING_TRANSACTIONS,
                     titleRes = R.string.recurring_transactions_settings,
@@ -122,6 +130,7 @@ class ToolsViewModel(
             ToolType.WORK_TIME -> appComposeNavigator.navigate(ExpenseManagerScreens.WorkTimeCalculator)
             ToolType.CURRENCY_CONVERTER -> appComposeNavigator.navigate(ExpenseManagerScreens.CurrencyConverter)
             ToolType.CALENDAR -> appComposeNavigator.navigate(ExpenseManagerScreens.Calendar)
+            ToolType.PI_SPI_ALIASES -> appComposeNavigator.navigate(ExpenseManagerScreens.PiSpiAliases)
         }
     }
 }

@@ -10,6 +10,7 @@ android {
 }
 
 dependencies {
+    implementation("com.google.zxing:core:3.5.3")
     implementation(project(":feature:export"))
     implementation(project(":feature:filter"))
     implementation(project(":feature:reminder"))

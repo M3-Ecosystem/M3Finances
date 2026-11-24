@@ -78,4 +78,6 @@
 
     <string name="app_lock">Verrouillage de l\'application</string>
     <string name="app_lock_message">Exiger une authentification biométrique ou les identifiants de l\'appareil à l\'ouverture de l\'application</string>
+    <string name="pi_spi_aliases">Mes alias PI-SPI</string>
+    <string name="pi_spi_aliases_subtitle">Gérer et partager tes adresses de paiement PI-SPI</string>
 </resources>

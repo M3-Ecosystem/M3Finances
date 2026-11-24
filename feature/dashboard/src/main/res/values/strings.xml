@@ -24,4 +24,5 @@
     <string name="create">Create</string>
     <string name="cancel">Cancel</string>
     <string name="calendar">Calendar</string>
+    <string name="pi_spi_shortcut">Manage payment aliases</string>
 </resources>

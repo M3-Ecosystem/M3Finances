@@ -380,3 +380,30 @@ internal val MIGRATION_20_21 = object : Migration(20, 21) {
         )
     }
 }
+
+
+/**
+ * Adds the independent PI-SPI address book. Alias records are intentionally not linked to
+ * financial accounts or transactions.
+ */
+internal val MIGRATION_21_22 = object : Migration(21, 22) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `pi_spi_alias` (" +
+                "`id` TEXT NOT NULL, " +
+                "`display_name` TEXT NOT NULL, " +
+                "`institution_id` TEXT NOT NULL, " +
+                "`institution_name` TEXT NOT NULL, " +
+                "`institution_category` TEXT NOT NULL, " +
+                "`phone` TEXT NOT NULL, " +
+                "`shid` TEXT NOT NULL, " +
+                "`created_at` INTEGER NOT NULL, " +
+                "`updated_at` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`id`))"
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_pi_spi_alias_institution_id` " +
+                "ON `pi_spi_alias` (`institution_id`)"
+        )
+    }
+}

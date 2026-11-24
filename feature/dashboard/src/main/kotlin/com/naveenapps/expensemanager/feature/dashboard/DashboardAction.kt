@@ -27,6 +27,8 @@ sealed class DashboardAction {
     data object OpenChat : DashboardAction()
 
     data object OpenCalendar : DashboardAction()
+
+    data object OpenPiSpiAliases : DashboardAction()
  
     data object OnRequiredIncomeClick : DashboardAction()
  

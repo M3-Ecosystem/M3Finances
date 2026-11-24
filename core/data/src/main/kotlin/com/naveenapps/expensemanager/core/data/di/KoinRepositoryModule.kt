@@ -1,6 +1,7 @@
 package com.naveenapps.expensemanager.core.data.di
 
 import com.naveenapps.expensemanager.core.data.repository.AccountRepositoryImpl
+import com.naveenapps.expensemanager.core.data.repository.PiSpiAliasRepositoryImpl
 import com.naveenapps.expensemanager.core.data.repository.AnalyticsRepositoryImpl
 import com.naveenapps.expensemanager.core.data.repository.BudgetRepositoryImpl
 import com.naveenapps.expensemanager.core.data.repository.CategoryRepositoryImpl
@@ -35,6 +36,7 @@ import com.naveenapps.expensemanager.core.data.repository.ThemeRepositoryImpl
 import com.naveenapps.expensemanager.core.data.repository.TransactionRepositoryImpl
 import com.naveenapps.expensemanager.core.data.repository.VersionCheckerRepositoryImpl
 import com.naveenapps.expensemanager.core.repository.AccountRepository
+import com.naveenapps.expensemanager.core.repository.PiSpiAliasRepository
 import com.naveenapps.expensemanager.core.repository.AnalyticsRepository
 import com.naveenapps.expensemanager.core.repository.BudgetRepository
 import com.naveenapps.expensemanager.core.repository.CategoryRepository
@@ -115,6 +117,7 @@ val RepositoryModule = module {
     single<FirebaseSettingsRepository> { FirebaseSettingsRepositoryImpl() }
     single<VersionCheckerRepository> { VersionCheckerRepositoryImpl() }
 
+    single<PiSpiAliasRepository> { PiSpiAliasRepositoryImpl(dao = get()) }
     single<AccountRepository> {
         AccountRepositoryImpl(
             accountDao = get(),
@@ -251,6 +254,7 @@ val RepositoryModule = module {
             shoppingListDao = get(),
             shoppingListItemDao = get(),
             pendingTransactionDao = get(),
+            piSpiAliasDao = get(),
             cloudSyncDataStore = get(),
             cloudAppSettingsSync = get(),
         )

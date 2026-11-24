@@ -108,6 +108,7 @@ import com.naveenapps.expensemanager.feature.shoppinglist.list.ShoppingListListS
 import com.naveenapps.expensemanager.feature.settings.CloudSyncConflictDialog
 import com.naveenapps.expensemanager.feature.settings.SettingsScreen
 import com.naveenapps.expensemanager.feature.settings.advanced.AdvancedSettingsScreen
+import com.naveenapps.expensemanager.feature.settings.pispi.PiSpiAliasesScreen
 import com.naveenapps.expensemanager.feature.transaction.create.TransactionCreateScreen
 import com.naveenapps.expensemanager.feature.transaction.list.TransactionListScreen
 import com.naveenapps.expensemanager.feature.transaction.search.TransactionSearchScreen
@@ -200,6 +201,9 @@ fun NavGraphBuilder.expenseManagerNavigation(
     }
     composable<ExpenseManagerScreens.ToolsScreen> {
         com.naveenapps.expensemanager.feature.settings.tools.ToolsScreen()
+    }
+    composable<ExpenseManagerScreens.PiSpiAliases> {
+        PiSpiAliasesScreen()
     }
     composable<ExpenseManagerScreens.AccountReOrderScreen> {
         AccountReOrderScreen()
