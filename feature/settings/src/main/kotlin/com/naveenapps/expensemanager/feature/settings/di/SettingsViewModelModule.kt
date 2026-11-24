@@ -3,6 +3,7 @@ package com.naveenapps.expensemanager.feature.settings.di
 import com.naveenapps.expensemanager.feature.settings.SettingsViewModel
 import com.naveenapps.expensemanager.feature.settings.advanced.AdvancedSettingsViewModel
 import com.naveenapps.expensemanager.feature.settings.tools.ToolsViewModel
+import com.naveenapps.expensemanager.feature.settings.pispi.PiSpiAliasesViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -26,6 +27,7 @@ val SettingsViewModelModule = module {
             appComposeNavigator = get()
         )
     }
+    viewModel { PiSpiAliasesViewModel(repository = get(), appComposeNavigator = get()) }
     viewModel {
         ToolsViewModel(
             getToolUsageUseCase = get(),
