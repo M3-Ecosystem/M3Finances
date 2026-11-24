@@ -510,18 +510,41 @@ private fun InstitutionPickerDialog(
     }
 }
 
-// Ajouter ici les logos : "Ecobank" -> R.drawable.pispi_logo_ecobank, etc.
-private fun institutionLogoRes(institution: PiSpiInstitution): Int? = null
+// Applications installées dont on réutilise l'icône officielle (hors-ligne, pleine résolution).
+private val installedAppPackages = mapOf(
+    "Wave Côte d’Ivoire" to listOf("com.wave.personal"),
+    "Djamo" to listOf("com.djamo.app"),
+    "Moov Money" to listOf("ci.moovmoney.mmpayapi", "com.mobiblanc.moov.mymoov_ci"),
+    "MTN Money" to listOf("mtnft.momo.consumer"),
+    "Orange Money" to listOf("com.orange.myorange.oci"),
+)
+
+private fun loadInstalledAppIcon(
+    context: android.content.Context,
+    institution: PiSpiInstitution,
+): androidx.compose.ui.graphics.ImageBitmap? {
+    val packages = installedAppPackages[institution.name] ?: return null
+    for (pkg in packages) {
+        val drawable = runCatching { context.packageManager.getApplicationIcon(pkg) }.getOrNull() ?: continue
+        val size = 192
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        drawable.setBounds(0, 0, size, size)
+        drawable.draw(Canvas(bitmap))
+        return bitmap.asImageBitmap()
+    }
+    return null
+}
 
 @Composable
 private fun InstitutionLogo(institution: PiSpiInstitution) {
-    val logo = institutionLogoRes(institution)
-    if (logo == null) {
+    val context = LocalContext.current
+    val icon = remember(institution.id) { loadInstalledAppIcon(context, institution) }
+    if (icon == null) {
         InstitutionLogoFallback(institution)
         return
     }
     Image(
-        painter = painterResource(logo),
+        bitmap = icon,
         contentDescription = institution.name,
         contentScale = ContentScale.Crop,
         modifier = Modifier
