@@ -10,7 +10,8 @@ enum class ToolType(val key: String) {
     WORK_TIME("work_time"),
     CURRENCY_CONVERTER("currency_converter"),
     CALENDAR("calendar"),
-    INSTALLMENT_PLANS("installment_plans");
+    INSTALLMENT_PLANS("installment_plans"),
+    PI_SPI_ALIASES("pi_spi_aliases");
 
     companion object {
         fun fromKey(key: String): ToolType? = entries.find { it.key == key }
