@@ -19,7 +19,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.IosShare
-import androidx.compose.material.icons.outlined.QrCode2
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -86,7 +86,12 @@ fun PiSpiAliasesScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Mes alias PI-SPI") },
+                title = {
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Image(painter = painterResource(id = R.drawable.pi_spi_logo), contentDescription = null, modifier = Modifier.size(28.dp))
+                        Text("Mes alias PI-SPI", color = androidx.compose.ui.graphics.Color(0xFF4A3020))
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = { viewModel.close() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour")
@@ -95,7 +100,11 @@ fun PiSpiAliasesScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { editing = null; showEditor = true }) {
+            FloatingActionButton(
+                onClick = { editing = null; showEditor = true },
+                containerColor = androidx.compose.ui.graphics.Color(0xFFF4B900),
+                contentColor = androidx.compose.ui.graphics.Color(0xFF3D2A1E),
+            ) {
                 Icon(Icons.Default.Add, contentDescription = "Ajouter un alias")
             }
         },
@@ -117,14 +126,14 @@ fun PiSpiAliasesScreen(
             items(state.aliases, key = { it.id }) { alias ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFFFF8E8)),
                 ) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Column(Modifier.weight(1f)) {
-                                Text(alias.displayName, style = MaterialTheme.typography.titleMedium)
-                                Text(alias.institutionName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(alias.displayName, style = MaterialTheme.typography.titleMedium, color = androidx.compose.ui.graphics.Color(0xFF3D2A1E))
+                                Text(alias.institutionName, style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0xFF80664F))
                             }
                             Row {
                                 IconButton(onClick = { editing = alias; showEditor = true }) {
