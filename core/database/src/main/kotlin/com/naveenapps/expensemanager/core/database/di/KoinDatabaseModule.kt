@@ -23,6 +23,7 @@ import com.naveenapps.expensemanager.core.database.MIGRATION_18_19
 import com.naveenapps.expensemanager.core.database.MIGRATION_19_20
 import com.naveenapps.expensemanager.core.database.MIGRATION_20_21
 import com.naveenapps.expensemanager.core.database.MIGRATION_21_22
+import com.naveenapps.expensemanager.core.database.MIGRATION_22_23
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
@@ -53,6 +54,7 @@ val DatabaseModule = module {
             MIGRATION_19_20,
             MIGRATION_20_21,
             MIGRATION_21_22,
+            MIGRATION_22_23,
         ).build()
     }
     single { get<ExpenseManagerDatabase>().categoryDao() }
@@ -68,5 +70,6 @@ val DatabaseModule = module {
     single { get<ExpenseManagerDatabase>().pendingTransactionDao() }
     single { get<ExpenseManagerDatabase>().envelopeDao() }
     single { get<ExpenseManagerDatabase>().installmentPlanDao() }
+    single { get<ExpenseManagerDatabase>().piSpiAliasDao() }
     single { get<ExpenseManagerDatabase>().pendingNotificationProcessingDao() }
 }
