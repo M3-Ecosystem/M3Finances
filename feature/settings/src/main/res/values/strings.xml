@@ -93,4 +93,6 @@
         <item>loans</item>
         <item>credit</item>
     </string-array>
+    <string name="pi_spi_aliases">My PI-SPI aliases</string>
+        <string name="pi_spi_aliases_subtitle">Manage and share your PI-SPI payment addresses</string>
 </resources>
