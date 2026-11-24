@@ -42,6 +42,7 @@ class ToolsViewModel(
                     subtitleRes = R.string.pi_spi_aliases_subtitle,
                     icon = Icons.Outlined.QrCode2,
                     usageCount = usageMap[ToolType.PI_SPI_ALIASES] ?: 0,
+                    group = ToolGroup.MONEY,
                 ),
                 ToolItemUiModel(
                     type = ToolType.RECURRING_TRANSACTIONS,
