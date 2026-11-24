@@ -8,6 +8,7 @@ import com.naveenapps.expensemanager.core.database.entity.CategoryEntity
 import com.naveenapps.expensemanager.core.database.entity.DebtEntity
 import com.naveenapps.expensemanager.core.database.entity.DebtReminderEntity
 import com.naveenapps.expensemanager.core.database.entity.PendingTransactionEntity
+import com.naveenapps.expensemanager.core.database.entity.PiSpiAliasEntity
 import com.naveenapps.expensemanager.core.database.entity.RecurringTransactionEntity
 import com.naveenapps.expensemanager.core.database.entity.InstallmentPlanEntity
 import com.naveenapps.expensemanager.core.database.entity.SavingsGoalEntity
@@ -380,4 +381,28 @@ fun installmentPlanEntityFromFirestoreMap(id: String, map: Map<String, Any?>): I
     isCompleted = map["isCompleted"] as? Boolean ?: false,
     createdOn = Date((map["createdOn"] as? Number)?.toLong() ?: 0L),
     updatedOn = Date((map["updatedOn"] as? Number)?.toLong() ?: 0L),
+)
+
+
+fun PiSpiAliasEntity.toFirestoreMap(): Map<String, Any?> = mapOf(
+    "displayName" to displayName,
+    "institutionId" to institutionId,
+    "institutionName" to institutionName,
+    "institutionCategory" to institutionCategory,
+    "phone" to phone,
+    "shid" to shid,
+    "createdAt" to createdAt,
+    "updatedAt" to updatedAt,
+)
+
+fun piSpiAliasEntityFromFirestoreMap(id: String, map: Map<String, Any?>): PiSpiAliasEntity = PiSpiAliasEntity(
+    id = id,
+    displayName = map["displayName"] as? String ?: "",
+    institutionId = map["institutionId"] as? String ?: "",
+    institutionName = map["institutionName"] as? String ?: "",
+    institutionCategory = map["institutionCategory"] as? String ?: "",
+    phone = map["phone"] as? String ?: "",
+    shid = map["shid"] as? String ?: "",
+    createdAt = (map["createdAt"] as? Number)?.toLong() ?: 0L,
+    updatedAt = (map["updatedAt"] as? Number)?.toLong() ?: 0L,
 )
