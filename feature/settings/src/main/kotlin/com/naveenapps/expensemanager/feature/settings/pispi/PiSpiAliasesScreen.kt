@@ -4,6 +4,8 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.layout.ContentScale
@@ -102,6 +104,11 @@ fun PiSpiAliasesScreen(
     var showEditor by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<PiSpiAlias?>(null) }
     var qrAlias by remember { mutableStateOf<PiSpiAlias?>(null) }
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val cardColor = if (isDark) MaterialTheme.colorScheme.surfaceVariant else Color(0xFFFFF8E8)
+    val strongText = if (isDark) MaterialTheme.colorScheme.onSurface else Color(0xFF3D2A1E)
+    val softText = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFF80664F)
+    val shareChooserTitle = stringResource(R.string.pispi_share_chooser)
 
     Scaffold(
         topBar = {
@@ -113,15 +120,18 @@ fun PiSpiAliasesScreen(
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.pi_spi_logo),
-                            contentDescription = "Logo PI-SPI",
+                            contentDescription = stringResource(R.string.pispi_logo_desc),
                             modifier = Modifier.size(28.dp),
                         )
-                        Text("Mes alias PI-SPI", color = androidx.compose.ui.graphics.Color(0xFF4A3020))
+                        Text(
+                            stringResource(R.string.pi_spi_aliases),
+                            color = if (isDark) MaterialTheme.colorScheme.onSurface else Color(0xFF4A3020),
+                        )
                     }
                 },
                 navigationIcon = {
                     IconButton(onClick = { viewModel.close() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.pispi_back))
                     }
                 },
             )
@@ -132,7 +142,7 @@ fun PiSpiAliasesScreen(
                 containerColor = androidx.compose.ui.graphics.Color(0xFFF4B900),
                 contentColor = androidx.compose.ui.graphics.Color(0xFF3D2A1E),
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Ajouter un alias")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.pispi_add))
             }
         },
     ) { padding ->
@@ -144,54 +154,59 @@ fun PiSpiAliasesScreen(
             if (state.aliases.isEmpty()) {
                 item {
                     Text(
-                        "Aucun alias enregistré. Ajoute tes coordonnées PI-SPI pour les retrouver et les partager facilement.",
+                        stringResource(R.string.pispi_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
             items(state.aliases, key = { it.id }) { alias ->
+                val shareMessage = stringResource(
+                    R.string.pispi_share_message,
+                    alias.institutionName,
+                    alias.phone,
+                    alias.shid,
+                )
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFFFF8E8)),
+                    colors = CardDefaults.cardColors(containerColor = cardColor, contentColor = strongText),
                 ) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Column(Modifier.weight(1f)) {
-                                Text(alias.displayName, style = MaterialTheme.typography.titleMedium, color = androidx.compose.ui.graphics.Color(0xFF3D2A1E))
-                                Text(alias.institutionName, style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0xFF80664F))
+                                Text(alias.displayName, style = MaterialTheme.typography.titleMedium, color = strongText)
+                                Text(alias.institutionName, style = MaterialTheme.typography.bodySmall, color = softText)
                             }
                             Row {
                                 IconButton(onClick = { editing = alias; showEditor = true }) {
-                                    Icon(Icons.Default.Edit, contentDescription = "Modifier")
+                                    Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.pispi_edit))
                                 }
                                 IconButton(onClick = { deleting = alias }) {
-                                    Icon(Icons.Default.Delete, contentDescription = "Supprimer")
+                                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.pispi_delete))
                                 }
                             }
                         }
-                        Text("Téléphone : ${alias.phone}", style = MaterialTheme.typography.bodyMedium)
-                        Text("Alias PI-SPI : ${alias.shid}", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.pispi_phone_line, alias.phone), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.pispi_shid_line, alias.shid), style = MaterialTheme.typography.bodyMedium)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             TextButton(onClick = { clipboard.setText(AnnotatedString(alias.shid)) }) {
                                 Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Text("Copier l’alias")
+                                Text(stringResource(R.string.pispi_copy))
                             }
                             TextButton(onClick = {
-                                val message = "Coordonnées PI-SPI\nOpérateur : ${alias.institutionName}\nTéléphone : ${alias.phone}\nAlias : ${alias.shid}"
                                 val send = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, message)
+                                    putExtra(Intent.EXTRA_TEXT, shareMessage)
                                 }
-                                context.startActivity(Intent.createChooser(send, "Partager les coordonnées PI-SPI"))
+                                context.startActivity(Intent.createChooser(send, shareChooserTitle))
                             }) {
                                 Icon(Icons.Default.IosShare, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Text("Partager")
+                                Text(stringResource(R.string.pispi_share))
                             }
                             TextButton(enabled = PiSpiQrCode.isValidShid(alias.shid), onClick = { qrAlias = alias }) {
                                 Text("▦", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                                Text("QR")
+                                Text(stringResource(R.string.pispi_qr))
                             }
                         }
                     }
@@ -203,6 +218,10 @@ fun PiSpiAliasesScreen(
     if (showEditor) {
         AliasEditorDialog(
             initial = editing,
+            existingShids = state.aliases
+                .filter { it.id != editing?.id }
+                .map { it.shid.trim().lowercase() }
+                .toSet(),
             onDismiss = { showEditor = false },
             onSave = { name, institution, phone, shid ->
                 viewModel.save(
@@ -235,7 +254,7 @@ fun PiSpiAliasesScreen(
         }
         AlertDialog(
             onDismissRequest = { qrAlias = null },
-            title = { Text("QR PI-SPI") },
+            title = { Text(stringResource(R.string.pispi_qr_title)) },
             text = {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -245,32 +264,32 @@ fun PiSpiAliasesScreen(
                     if (qrBitmap != null) {
                         Image(
                             bitmap = qrBitmap.asImageBitmap(),
-                            contentDescription = "QR Code PI-SPI contenant uniquement le SHID",
+                            contentDescription = stringResource(R.string.pispi_qr_cd),
                             modifier = Modifier.size(240.dp),
                         )
                     } else {
-                        Text("Impossible de générer le QR : vérifie le format du SHID.")
+                        Text(stringResource(R.string.pispi_qr_error))
                     }
                     Text(alias.shid, style = MaterialTheme.typography.bodySmall)
                     Text(
-                        "Ce QR contient uniquement l’adresse SHID, jamais le numéro de téléphone.",
+                        stringResource(R.string.pispi_qr_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             },
-            confirmButton = { TextButton(onClick = { qrAlias = null }) { Text("Fermer") } },
+            confirmButton = { TextButton(onClick = { qrAlias = null }) { Text(stringResource(R.string.pispi_close)) } },
         )
     }
     deleting?.let { alias ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text("Supprimer cet alias ?") },
-            text = { Text("« ${alias.displayName} » sera supprimé de tes alias PI-SPI.") },
+            title = { Text(stringResource(R.string.pispi_delete_title)) },
+            text = { Text(stringResource(R.string.pispi_delete_text, alias.displayName)) },
             confirmButton = {
-                TextButton(onClick = { viewModel.delete(alias.id); deleting = null }) { Text("Supprimer") }
+                TextButton(onClick = { viewModel.delete(alias.id); deleting = null }) { Text(stringResource(R.string.pispi_delete)) }
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Annuler") } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.pispi_cancel)) } },
         )
     }
 }
@@ -278,6 +297,7 @@ fun PiSpiAliasesScreen(
 @Composable
 private fun AliasEditorDialog(
     initial: PiSpiAlias?,
+    existingShids: Set<String>,
     onDismiss: () -> Unit,
     onSave: (String, PiSpiInstitution, String, String) -> Unit,
 ) {
@@ -289,43 +309,52 @@ private fun AliasEditorDialog(
     var shid by remember(initial) { mutableStateOf(initial?.shid.orEmpty()) }
     var showInstitutionPicker by remember(initial) { mutableStateOf(false) }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val shidDuplicate = shid.trim().lowercase() in existingShids
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "Nouvel alias PI-SPI" else "Modifier l’alias") },
+        title = {
+            Text(stringResource(if (initial == null) R.string.pispi_new_title else R.string.pispi_edit_title))
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(displayName, { displayName = it }, label = { Text("Nom personnalisé") }, singleLine = true)
+                OutlinedTextField(displayName, { displayName = it }, label = { Text(stringResource(R.string.pispi_field_name)) }, singleLine = true)
                 OutlinedTextField(
                     value = selected?.name.orEmpty(),
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text("Établissement / opérateur") },
-                    trailingIcon = { Icon(Icons.Default.Search, contentDescription = "Choisir un établissement") },
+                    label = { Text(stringResource(R.string.pispi_field_institution)) },
+                    trailingIcon = { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.pispi_choose_institution)) },
                     modifier = Modifier.fillMaxWidth().clickable {
                         keyboardController?.hide()
                         showInstitutionPicker = true
                     },
                     singleLine = true,
                 )
-                OutlinedTextField(phone, { phone = it }, label = { Text("Téléphone associé") }, singleLine = true)
+                OutlinedTextField(phone, { phone = it }, label = { Text(stringResource(R.string.pispi_field_phone)) }, singleLine = true)
                 OutlinedTextField(
                     shid,
                     { shid = it },
-                    label = { Text("Alias PI-SPI (SHID)") },
-                    supportingText = { Text("Format UUID v4 · 36 caractères") },
-                    isError = shid.isNotBlank() && !PiSpiQrCode.isValidShid(shid.trim()),
+                    label = { Text(stringResource(R.string.pispi_field_shid)) },
+                    supportingText = {
+                        Text(
+                            stringResource(
+                                if (shidDuplicate) R.string.pispi_shid_duplicate else R.string.pispi_shid_hint,
+                            ),
+                        )
+                    },
+                    isError = shid.isNotBlank() && (!PiSpiQrCode.isValidShid(shid.trim()) || shidDuplicate),
                     singleLine = true,
                 )
             }
         },
         confirmButton = {
             TextButton(
-                enabled = displayName.isNotBlank() && selected != null && phone.isNotBlank() && PiSpiQrCode.isValidShid(shid.trim()),
+                enabled = displayName.isNotBlank() && selected != null && phone.isNotBlank() && PiSpiQrCode.isValidShid(shid.trim()) && !shidDuplicate,
                 onClick = { selected?.let { onSave(displayName, it, phone, shid) } },
-            ) { Text("Enregistrer") }
+            ) { Text(stringResource(R.string.pispi_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.pispi_cancel)) } },
     )
 
     if (showInstitutionPicker) {
@@ -376,15 +405,15 @@ private fun InstitutionPickerDialog(
         ) {
             Column(modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp)) {
                 Text(
-                    "Répertoire PI-SPI",
+                    stringResource(R.string.pispi_dir_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Medium,
                 )
                 Text(
                     if (matches.size == 1) {
-                        "1 établissement disponible"
+                        stringResource(R.string.pispi_count_one)
                     } else {
-                        "${matches.size} établissements disponibles"
+                        stringResource(R.string.pispi_count_many, matches.size)
                     },
                     modifier = Modifier.padding(top = 10.dp),
                     style = MaterialTheme.typography.bodyMedium,
@@ -398,7 +427,7 @@ private fun InstitutionPickerDialog(
                         .padding(top = 16.dp),
                     placeholder = {
                         Text(
-                            "Rechercher un établissement…",
+                            stringResource(R.string.pispi_search),
                             style = MaterialTheme.typography.bodyLarge,
                         )
                     },
@@ -411,7 +440,7 @@ private fun InstitutionPickerDialog(
                 )
                 if (groupedMatches.isEmpty()) {
                     Text(
-                        "Aucun établissement trouvé.",
+                        stringResource(R.string.pispi_no_result),
                         modifier = Modifier.padding(vertical = 28.dp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -427,9 +456,9 @@ private fun InstitutionPickerDialog(
                             item(key = "header-$category") {
                                 Text(
                                     when (category) {
-                                        "Banque" -> "Banques"
-                                        "Mobile Money / Fintech" -> "Mobile Money et fintechs"
-                                        else -> "Microfinance et autres"
+                                        "Banque" -> stringResource(R.string.pispi_section_banks)
+                                        "Mobile Money / Fintech" -> stringResource(R.string.pispi_section_mobile)
+                                        else -> stringResource(R.string.pispi_section_micro)
                                     },
                                     modifier = Modifier.padding(top = 20.dp, bottom = 6.dp),
                                     style = MaterialTheme.typography.titleLarge,
@@ -454,9 +483,9 @@ private fun InstitutionPickerDialog(
                                         )
                                         Text(
                                             when (institution.category) {
-                                                "Banque" -> "Banque"
-                                                "Mobile Money / Fintech" -> "Mobile Money"
-                                                else -> "Microfinance"
+                                                "Banque" -> stringResource(R.string.pispi_kind_bank)
+                                                "Mobile Money / Fintech" -> stringResource(R.string.pispi_kind_mobile)
+                                                else -> stringResource(R.string.pispi_kind_micro)
                                             },
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
