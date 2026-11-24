@@ -158,7 +158,8 @@ class CloudBackupRepositoryImpl(
         if (cloudSyncDataStore.getLastLocalSyncedAt() != 0L) return false
         return accountDao.getAllAccountEntities().isNotEmpty() ||
             transactionDao.getAllTransactionEntities().isNotEmpty() ||
-            shoppingListDao.getAllEntities().isNotEmpty()
+            shoppingListDao.getAllEntities().isNotEmpty() ||
+            piSpiAliasDao.getAll().isNotEmpty()
     }
 
     private suspend fun cloudLastSyncedAtMillis(): Long {
