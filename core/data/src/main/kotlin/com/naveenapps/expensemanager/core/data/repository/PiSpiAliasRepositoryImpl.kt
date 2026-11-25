@@ -20,6 +20,10 @@ class PiSpiAliasRepositoryImpl(
         dao.upsert(alias.toEntity())
     }
 
+    override suspend fun setPrimaryAlias(id: String) {
+        dao.setPrimary(id, System.currentTimeMillis())
+    }
+
     override suspend fun deleteAlias(id: String) {
         dao.deleteById(id)
     }
@@ -35,6 +39,7 @@ private fun PiSpiAliasEntity.toModel() = PiSpiAlias(
     shid = shid,
     createdAt = createdAt,
     updatedAt = updatedAt,
+    isPrimary = isPrimary,
 )
 
 private fun PiSpiAlias.toEntity() = PiSpiAliasEntity(
@@ -47,4 +52,5 @@ private fun PiSpiAlias.toEntity() = PiSpiAliasEntity(
     shid = shid,
     createdAt = createdAt,
     updatedAt = updatedAt,
+    isPrimary = isPrimary,
 )
