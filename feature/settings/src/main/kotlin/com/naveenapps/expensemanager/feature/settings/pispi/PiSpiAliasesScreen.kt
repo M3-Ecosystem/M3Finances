@@ -231,7 +231,7 @@ fun PiSpiAliasesScreen(
                                     },
                                     onDragEnd = {
                                         if (draggingAliasId != null) {
-                                            viewModel.setAliasOrder(orderedAliases.map { it.id })
+                                            viewModel.setAliasOrder(latestAliases.map { it.id })
                                         }
                                         draggingAliasId = null
                                         dragTranslationY = 0f
