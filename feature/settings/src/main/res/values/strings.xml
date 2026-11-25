@@ -139,4 +139,11 @@
     <string name="pispi_kind_bank">Bank</string>
     <string name="pispi_kind_mobile">Mobile Money</string>
     <string name="pispi_kind_micro">Microfinance</string>
+    <string name="pispi_details_title">Alias details</string>
+    <string name="pispi_details_institution">Institution</string>
+    <string name="pispi_details_phone">Linked phone</string>
+    <string name="pispi_details_shid">SHID identifier</string>
+    <string name="pispi_details_created">Date added</string>
+    <string name="pispi_details_qr">Associated PI-SPI QR code</string>
+    <string name="pispi_primary">Primary alias</string>
 </resources>
