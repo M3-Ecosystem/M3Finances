@@ -56,6 +56,7 @@ class PiSpiAliasesViewModel(
                     shid = shid.trim(),
                     createdAt = existing?.createdAt ?: now,
                     updatedAt = now,
+                    sortOrder = existing?.sortOrder ?: ((_state.value.aliases.maxOfOrNull { it.sortOrder } ?: -1) + 1),
                 )
             )
         }
