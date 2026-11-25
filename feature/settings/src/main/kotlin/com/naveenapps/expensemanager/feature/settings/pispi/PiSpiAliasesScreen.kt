@@ -38,6 +38,8 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.IosShare
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -200,7 +202,12 @@ fun PiSpiAliasesScreen(
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Column(Modifier.weight(1f)) {
-                                Text(alias.displayName, style = MaterialTheme.typography.titleMedium, color = strongText)
+                                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text(alias.displayName, style = MaterialTheme.typography.titleMedium, color = strongText)
+                                    if (alias.isPrimary) {
+                                        Icon(Icons.Default.Star, contentDescription = null, tint = Color(0xFFD69E00), modifier = Modifier.size(16.dp))
+                                    }
+                                }
                                 Text(alias.institutionName, style = MaterialTheme.typography.bodySmall, color = softText)
                             }
                             Row {
