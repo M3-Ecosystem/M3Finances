@@ -450,8 +450,10 @@ internal val MIGRATION_24_25 = object : Migration(24, 25) {
         db.execSQL(
             "UPDATE `pi_spi_alias` SET `sort_order` = (" +
                 "SELECT COUNT(*) FROM `pi_spi_alias` AS other " +
-                "WHERE other.`created_at` < `pi_spi_alias`.`created_at` " +
-                "OR (other.`created_at` = `pi_spi_alias`.`created_at` AND other.`id` < `pi_spi_alias`.`id`)" +
+                "WHERE other.`is_primary` = `pi_spi_alias`.`is_primary` " +
+                "AND (other.`display_name` COLLATE NOCASE < `pi_spi_alias`.`display_name` COLLATE NOCASE " +
+                "OR (other.`display_name` COLLATE NOCASE = `pi_spi_alias`.`display_name` COLLATE NOCASE " +
+                "AND other.`id` < `pi_spi_alias`.`id`))" +
                 ")"
         )
     }
