@@ -143,4 +143,11 @@
     <string name="pispi_kind_bank">Banque</string>
     <string name="pispi_kind_mobile">Mobile Money</string>
     <string name="pispi_kind_micro">Microfinance</string>
+    <string name="pispi_details_title">Fiche de l’alias</string>
+    <string name="pispi_details_institution">Établissement</string>
+    <string name="pispi_details_phone">Téléphone associé</string>
+    <string name="pispi_details_shid">Identifiant SHID</string>
+    <string name="pispi_details_created">Date d’ajout</string>
+    <string name="pispi_details_qr">QR PI-SPI associé</string>
+    <string name="pispi_primary">Alias principal</string>
 </resources>
