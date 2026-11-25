@@ -441,3 +441,18 @@ internal val MIGRATION_23_24 = object : Migration(23, 24) {
         db.execSQL("ALTER TABLE `pi_spi_alias` ADD COLUMN `is_primary` INTEGER NOT NULL DEFAULT 0")
     }
 }
+
+
+/** Adds a stable manual display order for PI-SPI aliases. */
+internal val MIGRATION_24_25 = object : Migration(24, 25) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `pi_spi_alias` ADD COLUMN `sort_order` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL(
+            "UPDATE `pi_spi_alias` SET `sort_order` = (" +
+                "SELECT COUNT(*) FROM `pi_spi_alias` AS other " +
+                "WHERE other.`created_at` < `pi_spi_alias`.`created_at` " +
+                "OR (other.`created_at` = `pi_spi_alias`.`created_at` AND other.`id` < `pi_spi_alias`.`id`)" +
+                ")"
+        )
+    }
+}
