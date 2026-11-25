@@ -103,6 +103,8 @@
     <string name="pispi_back">Retour</string>
     <string name="pispi_add">Ajouter un alias</string>
     <string name="pispi_empty">Aucun alias enregistré. Ajoute tes coordonnées PI-SPI pour les retrouver et les partager facilement.</string>
+    <string name="pispi_search_aliases">Rechercher dans mes alias…</string>
+    <string name="pispi_alias_no_result">Aucun alias ne correspond à cette recherche.</string>
     <string name="pispi_edit">Modifier</string>
     <string name="pispi_delete">Supprimer</string>
     <string name="pispi_phone_line">Téléphone : %1$s</string>
