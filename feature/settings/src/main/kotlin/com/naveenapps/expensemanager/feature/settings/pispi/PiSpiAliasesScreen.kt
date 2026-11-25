@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
@@ -70,6 +71,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -216,6 +218,7 @@ fun PiSpiAliasesScreen(
                             translationY = if (draggingAliasId == alias.id) dragTranslationY else 0f
                             shadowElevation = if (draggingAliasId == alias.id) 12.dp.toPx() else 0f
                         }
+                        .zIndex(if (draggingAliasId == alias.id) 1f else 0f)
                         .pointerInput(alias.id, aliasQuery) {
                             if (aliasQuery.isBlank()) {
                                 detectDragGesturesAfterLongPress(
@@ -238,6 +241,9 @@ fun PiSpiAliasesScreen(
                                         dragTranslationY = 0f
                                     },
                                     onDragCancel = {
+                                        if (draggingAliasId != null) {
+                                            viewModel.setAliasOrder(latestAliases.map { it.id })
+                                        }
                                         draggingAliasId = null
                                         dragTranslationY = 0f
                                     },
@@ -245,6 +251,14 @@ fun PiSpiAliasesScreen(
                                         if (draggingAliasId == alias.id) {
                                             change.consume()
                                             dragPointerY += dragAmount.y
+                                            val viewport = listState.layoutInfo
+                                            val edgeZone = 72f
+                                            when {
+                                                dragPointerY < viewport.viewportStartOffset + edgeZone ->
+                                                    listState.scrollBy(-18f)
+                                                dragPointerY > viewport.viewportEndOffset - edgeZone ->
+                                                    listState.scrollBy(18f)
+                                            }
                                             val visibleItems = listState.layoutInfo.visibleItemsInfo
                                             val target = visibleItems.firstOrNull { info ->
                                                 info.key != alias.id &&
