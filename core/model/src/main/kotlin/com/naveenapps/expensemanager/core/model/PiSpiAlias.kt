@@ -11,4 +11,5 @@ data class PiSpiAlias(
     val createdAt: Long,
     val updatedAt: Long,
     val isPrimary: Boolean = false,
+    val sortOrder: Int = 0,
 )
