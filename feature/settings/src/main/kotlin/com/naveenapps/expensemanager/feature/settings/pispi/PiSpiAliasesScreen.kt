@@ -109,6 +109,16 @@ fun PiSpiAliasesScreen(
     val strongText = if (isDark) MaterialTheme.colorScheme.onSurface else Color(0xFF3D2A1E)
     val softText = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFF80664F)
     val shareChooserTitle = stringResource(R.string.pispi_share_chooser)
+    var aliasQuery by remember { mutableStateOf("") }
+    val filteredAliases = remember(state.aliases, aliasQuery) {
+        val query = aliasQuery.trim()
+        if (query.isEmpty()) state.aliases else state.aliases.filter { alias ->
+            alias.displayName.contains(query, ignoreCase = true) ||
+                alias.institutionName.contains(query, ignoreCase = true) ||
+                alias.phone.contains(query, ignoreCase = true) ||
+                alias.shid.contains(query, ignoreCase = true)
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -151,16 +161,31 @@ fun PiSpiAliasesScreen(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (state.aliases.isEmpty()) {
+            if (state.aliases.isNotEmpty()) {
+                item {
+                    OutlinedTextField(
+                        value = aliasQuery,
+                        onValueChange = { aliasQuery = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text(stringResource(R.string.pispi_search_aliases)) },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(50),
+                    )
+                }
+            }
+            if (filteredAliases.isEmpty()) {
                 item {
                     Text(
-                        stringResource(R.string.pispi_empty),
+                        stringResource(
+                            if (state.aliases.isEmpty()) R.string.pispi_empty else R.string.pispi_alias_no_result,
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-            items(state.aliases, key = { it.id }) { alias ->
+            items(filteredAliases, key = { it.id }) { alias ->
                 val shareMessage = stringResource(
                     R.string.pispi_share_message,
                     alias.institutionName,
