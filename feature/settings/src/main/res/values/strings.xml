@@ -99,6 +99,8 @@
     <string name="pispi_back">Back</string>
     <string name="pispi_add">Add an alias</string>
     <string name="pispi_empty">No alias saved. Add your PI-SPI details to find and share them easily.</string>
+    <string name="pispi_search_aliases">Search your aliases…</string>
+    <string name="pispi_alias_no_result">No alias matches your search.</string>
     <string name="pispi_edit">Edit</string>
     <string name="pispi_delete">Delete</string>
     <string name="pispi_phone_line">Phone: %1$s</string>
