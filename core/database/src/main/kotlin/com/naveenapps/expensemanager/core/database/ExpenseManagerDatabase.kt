@@ -74,7 +74,7 @@ const val DATABASE_FILE_NAME = "expense_manager_database.db"
         InstallmentPlanEntity::class,
         PiSpiAliasEntity::class,
     ],
-    version = 23,
+    version = 24,
     exportSchema = true,
 )
 @TypeConverters(
