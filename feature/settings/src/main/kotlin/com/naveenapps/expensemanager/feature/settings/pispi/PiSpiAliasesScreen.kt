@@ -8,6 +8,8 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.Dialog
+import java.text.DateFormat
+import java.util.Date
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -106,6 +108,7 @@ fun PiSpiAliasesScreen(
     var showEditor by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<PiSpiAlias?>(null) }
     var qrAlias by remember { mutableStateOf<PiSpiAlias?>(null) }
+    var detailsAlias by remember { mutableStateOf<PiSpiAlias?>(null) }
     val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val cardColor = if (isDark) MaterialTheme.colorScheme.surfaceVariant else Color(0xFFFFF8E8)
     val strongText = if (isDark) MaterialTheme.colorScheme.onSurface else Color(0xFF3D2A1E)
@@ -195,7 +198,7 @@ fun PiSpiAliasesScreen(
                     alias.shid,
                 )
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().clickable { detailsAlias = alias },
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = cardColor, contentColor = strongText),
                 ) {
@@ -245,6 +248,36 @@ fun PiSpiAliasesScreen(
                 }
             }
         }
+    }
+
+    detailsAlias?.let { alias ->
+        val detailsShareMessage = stringResource(
+            R.string.pispi_share_message,
+            alias.institutionName,
+            alias.phone,
+            alias.shid,
+        )
+        AliasDetailsDialog(
+            alias = alias,
+            onDismiss = { detailsAlias = null },
+            onCopy = { clipboard.setText(AnnotatedString(alias.shid)) },
+            onShare = {
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, detailsShareMessage)
+                }
+                context.startActivity(Intent.createChooser(send, shareChooserTitle))
+            },
+            onEdit = {
+                detailsAlias = null
+                editing = alias
+                showEditor = true
+            },
+            onDelete = {
+                detailsAlias = null
+                deleting = alias
+            },
+        )
     }
 
     if (showEditor) {
@@ -323,6 +356,131 @@ fun PiSpiAliasesScreen(
             },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.pispi_cancel)) } },
         )
+    }
+}
+
+@Composable
+private fun AliasDetailsDialog(
+    alias: PiSpiAlias,
+    onDismiss: () -> Unit,
+    onCopy: () -> Unit,
+    onShare: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val context = LocalContext.current
+    val logoBitmap = remember {
+        ContextCompat.getDrawable(context, R.drawable.pi_spi_logo)?.let { drawable ->
+            val width = drawable.intrinsicWidth.coerceAtLeast(1)
+            val height = drawable.intrinsicHeight.coerceAtLeast(1)
+            Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { bitmap ->
+                val canvas = Canvas(bitmap)
+                drawable.setBounds(0, 0, width, height)
+                drawable.draw(canvas)
+            }
+        }
+    }
+    val qrBitmap = remember(alias.id, alias.shid, logoBitmap) {
+        runCatching { PiSpiQrCode.createBitmap(alias.shid, logo = logoBitmap) }.getOrNull()
+    }
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 20.dp),
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface,
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.pispi_back))
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.pispi_details_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                        Text(alias.displayName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (alias.isPrimary) {
+                        Icon(Icons.Default.Star, contentDescription = stringResource(R.string.pispi_primary), tint = Color(0xFFD69E00))
+                    }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(stringResource(R.string.pispi_details_institution), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(alias.institutionName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                            Text(alias.institutionCategory, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(stringResource(R.string.pispi_details_phone), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(alias.phone.ifBlank { "—" }, style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(stringResource(R.string.pispi_details_shid), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(alias.shid, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(stringResource(R.string.pispi_details_created), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(alias.createdAt)), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    item {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(stringResource(R.string.pispi_details_qr), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                            if (qrBitmap != null) {
+                                Image(bitmap = qrBitmap.asImageBitmap(), contentDescription = stringResource(R.string.pispi_qr_cd), modifier = Modifier.size(220.dp))
+                            } else {
+                                Text(stringResource(R.string.pispi_qr_error), color = MaterialTheme.colorScheme.error)
+                            }
+                            Text(stringResource(R.string.pispi_qr_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = onCopy, modifier = Modifier.weight(1f)) {
+                            Icon(Icons.Default.ContentCopy, contentDescription = null)
+                            Text(stringResource(R.string.pispi_copy))
+                        }
+                        TextButton(onClick = onShare, modifier = Modifier.weight(1f)) {
+                            Icon(Icons.Default.IosShare, contentDescription = null)
+                            Text(stringResource(R.string.pispi_share))
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = onEdit, modifier = Modifier.weight(1f)) {
+                            Icon(Icons.Default.Edit, contentDescription = null)
+                            Text(stringResource(R.string.pispi_edit))
+                        }
+                        TextButton(onClick = onDelete, modifier = Modifier.weight(1f)) {
+                            Icon(Icons.Default.Delete, contentDescription = null)
+                            Text(stringResource(R.string.pispi_delete))
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
