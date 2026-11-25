@@ -10,4 +10,5 @@ data class PiSpiAlias(
     val shid: String,
     val createdAt: Long,
     val updatedAt: Long,
+    val isPrimary: Boolean = false,
 )
