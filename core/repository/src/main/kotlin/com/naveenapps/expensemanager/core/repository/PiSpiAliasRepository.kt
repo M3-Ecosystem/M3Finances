@@ -8,5 +8,6 @@ interface PiSpiAliasRepository {
     suspend fun getAliases(): List<PiSpiAlias>
     suspend fun saveAlias(alias: PiSpiAlias)
     suspend fun setPrimaryAlias(id: String)
+    suspend fun setAliasOrder(ids: List<String>)
     suspend fun deleteAlias(id: String)
 }
