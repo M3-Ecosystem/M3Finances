@@ -191,59 +191,64 @@ fun PiSpiAliasesScreen(
                 }
             }
             items(filteredAliases, key = { it.id }) { alias ->
-                val shareMessage = stringResource(
-                    R.string.pispi_share_message,
-                    alias.institutionName,
-                    alias.phone,
-                    alias.shid,
-                )
+                val institution = remember(alias.institutionId, alias.institutionName, alias.institutionCategory) {
+                    PiSpiInstitution(alias.institutionId, alias.institutionName, alias.institutionCategory)
+                }
                 Card(
-                    modifier = Modifier.fillMaxWidth().clickable { detailsAlias = alias },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { detailsAlias = alias },
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = cardColor, contentColor = strongText),
                 ) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Column(Modifier.weight(1f)) {
-                                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text(alias.displayName, style = MaterialTheme.typography.titleMedium, color = strongText)
-                                    if (alias.isPrimary) {
-                                        Icon(Icons.Default.Star, contentDescription = null, tint = Color(0xFFD69E00), modifier = Modifier.size(16.dp))
-                                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(14.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        InstitutionLogo(institution, size = 48.dp)
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Row(
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Text(
+                                    alias.displayName,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = strongText,
+                                    maxLines = 1,
+                                )
+                                if (alias.isPrimary) {
+                                    Icon(
+                                        Icons.Default.Star,
+                                        contentDescription = null,
+                                        tint = Color(0xFFD69E00),
+                                        modifier = Modifier.size(16.dp),
+                                    )
                                 }
-                                Text(alias.institutionName, style = MaterialTheme.typography.bodySmall, color = softText)
                             }
-                            Row {
-                                IconButton(onClick = { editing = alias; showEditor = true }) {
-                                    Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.pispi_edit))
-                                }
-                                IconButton(onClick = { deleting = alias }) {
-                                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.pispi_delete))
-                                }
+                            Text(
+                                alias.institutionName,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = softText,
+                                maxLines = 1,
+                            )
+                            if (alias.phone.isNotBlank()) {
+                                Text(
+                                    "•••• •• " + alias.phone.takeLast(2),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = softText,
+                                )
                             }
                         }
-                        Text(stringResource(R.string.pispi_phone_line, alias.phone), style = MaterialTheme.typography.bodyMedium)
-                        Text(stringResource(R.string.pispi_shid_line, alias.shid), style = MaterialTheme.typography.bodyMedium)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextButton(onClick = { clipboard.setText(AnnotatedString(alias.shid)) }) {
-                                Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Text(stringResource(R.string.pispi_copy))
-                            }
-                            TextButton(onClick = {
-                                val send = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, shareMessage)
-                                }
-                                context.startActivity(Intent.createChooser(send, shareChooserTitle))
-                            }) {
-                                Icon(Icons.Default.IosShare, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Text(stringResource(R.string.pispi_share))
-                            }
-                            TextButton(enabled = PiSpiQrCode.isValidShid(alias.shid), onClick = { qrAlias = alias }) {
-                                Text("▦", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                                Text(stringResource(R.string.pispi_qr))
-                            }
-                        }
+                        Icon(
+                            Icons.Default.ChevronRight,
+                            contentDescription = null,
+                            tint = softText,
+                        )
                     }
                 }
             }
@@ -744,11 +749,11 @@ private fun loadInstalledAppIcon(
 }
 
 @Composable
-private fun InstitutionLogo(institution: PiSpiInstitution) {
+private fun InstitutionLogo(institution: PiSpiInstitution, size: androidx.compose.ui.unit.Dp = 44.dp) {
     val context = LocalContext.current
     val icon = remember(institution.id) { loadInstalledAppIcon(context, institution) }
     if (icon == null) {
-        InstitutionLogoFallback(institution)
+        InstitutionLogoFallback(institution, size)
         return
     }
     Image(
@@ -756,14 +761,14 @@ private fun InstitutionLogo(institution: PiSpiInstitution) {
         contentDescription = institution.name,
         contentScale = ContentScale.Crop,
         modifier = Modifier
-            .size(44.dp)
+            .size(size)
             .clip(RoundedCornerShape(14.dp))
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), RoundedCornerShape(14.dp)),
     )
 }
 
 @Composable
-private fun InstitutionLogoFallback(institution: PiSpiInstitution) {
+private fun InstitutionLogoFallback(institution: PiSpiInstitution, size: androidx.compose.ui.unit.Dp = 44.dp) {
     val background = when (institution.category) {
         "Banque" -> Color(0xFFE8EEF8)
         "Mobile Money / Fintech" -> Color(0xFFE5F3EC)
@@ -783,7 +788,7 @@ private fun InstitutionLogoFallback(institution: PiSpiInstitution) {
         .take(2)
 
     Surface(
-        modifier = Modifier.size(44.dp),
+        modifier = Modifier.size(size),
         shape = RoundedCornerShape(14.dp),
         color = background,
     ) {
