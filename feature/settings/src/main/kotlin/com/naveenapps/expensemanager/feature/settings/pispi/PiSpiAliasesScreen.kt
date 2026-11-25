@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
-import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
@@ -66,6 +65,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -84,6 +84,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.core.content.ContextCompat
 import com.naveenapps.expensemanager.core.model.PiSpiAlias
 import com.naveenapps.expensemanager.feature.settings.R
+import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 
 private data class PiSpiInstitution(
@@ -112,6 +113,7 @@ fun PiSpiAliasesScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val listState = rememberLazyListState()
+    val dragScope = rememberCoroutineScope()
     var orderedAliases by remember { mutableStateOf(state.aliases) }
     LaunchedEffect(state.aliases) { orderedAliases = state.aliases }
     val latestAliases by rememberUpdatedState(orderedAliases)
@@ -255,9 +257,9 @@ fun PiSpiAliasesScreen(
                                             val edgeZone = 72f
                                             when {
                                                 dragPointerY < viewport.viewportStartOffset + edgeZone ->
-                                                    listState.scrollBy(-18f)
+                                                    dragScope.launch { listState.scrollBy(-18f) }
                                                 dragPointerY > viewport.viewportEndOffset - edgeZone ->
-                                                    listState.scrollBy(18f)
+                                                    dragScope.launch { listState.scrollBy(18f) }
                                             }
                                             val visibleItems = listState.layoutInfo.visibleItemsInfo
                                             val target = visibleItems.firstOrNull { info ->
