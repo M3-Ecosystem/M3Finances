@@ -4,6 +4,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
@@ -29,6 +30,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -56,13 +58,17 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -102,6 +108,14 @@ fun PiSpiAliasesScreen(
     viewModel: PiSpiAliasesViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val listState = rememberLazyListState()
+    var orderedAliases by remember { mutableStateOf(state.aliases) }
+    LaunchedEffect(state.aliases) { orderedAliases = state.aliases }
+    val latestAliases by rememberUpdatedState(orderedAliases)
+    var draggingAliasId by remember { mutableStateOf<String?>(null) }
+    var dragPointerY by remember { mutableStateOf(0f) }
+    var dragPointerOffset by remember { mutableStateOf(0f) }
+    var dragTranslationY by remember { mutableStateOf(0f) }
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     var editing by remember { mutableStateOf<PiSpiAlias?>(null) }
@@ -114,9 +128,9 @@ fun PiSpiAliasesScreen(
     val softText = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFF80664F)
     val shareChooserTitle = stringResource(R.string.pispi_share_chooser)
     var aliasQuery by remember { mutableStateOf("") }
-    val filteredAliases = remember(state.aliases, aliasQuery) {
+    val filteredAliases = remember(orderedAliases, aliasQuery) {
         val query = aliasQuery.trim()
-        if (query.isEmpty()) state.aliases else state.aliases.filter { alias ->
+        if (query.isEmpty()) orderedAliases else orderedAliases.filter { alias ->
             alias.displayName.contains(query, ignoreCase = true) ||
                 alias.institutionName.contains(query, ignoreCase = true) ||
                 alias.phone.contains(query, ignoreCase = true) ||
@@ -161,6 +175,7 @@ fun PiSpiAliasesScreen(
         },
     ) { padding ->
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -196,7 +211,66 @@ fun PiSpiAliasesScreen(
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { detailsAlias = alias },
+                        .graphicsLayer {
+                            translationY = if (draggingAliasId == alias.id) dragTranslationY else 0f
+                            shadowElevation = if (draggingAliasId == alias.id) 12.dp.toPx() else 0f
+                        }
+                        .pointerInput(alias.id, aliasQuery) {
+                            if (aliasQuery.isBlank()) {
+                                detectDragGesturesAfterLongPress(
+                                    onDragStart = { offset ->
+                                        if (!alias.isPrimary || latestAliases.none { it.isPrimary }) {
+                                            val itemInfo = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == alias.id }
+                                            if (itemInfo != null) {
+                                                draggingAliasId = alias.id
+                                                dragPointerOffset = offset.y
+                                                dragPointerY = itemInfo.offset + offset.y
+                                                dragTranslationY = 0f
+                                            }
+                                        }
+                                    },
+                                    onDragEnd = {
+                                        if (draggingAliasId != null) {
+                                            viewModel.setAliasOrder(orderedAliases.map { it.id })
+                                        }
+                                        draggingAliasId = null
+                                        dragTranslationY = 0f
+                                    },
+                                    onDragCancel = {
+                                        draggingAliasId = null
+                                        dragTranslationY = 0f
+                                    },
+                                    onDrag = { change, dragAmount ->
+                                        if (draggingAliasId == alias.id) {
+                                            change.consume()
+                                            dragPointerY += dragAmount.y
+                                            val visibleItems = listState.layoutInfo.visibleItemsInfo
+                                            val target = visibleItems.firstOrNull { info ->
+                                                info.key != alias.id &&
+                                                    dragPointerY >= info.offset &&
+                                                    dragPointerY <= info.offset + info.size &&
+                                                    latestAliases.any { it.id == info.key }
+                                            }
+                                            val fromIndex = latestAliases.indexOfFirst { it.id == alias.id }
+                                            val toIndex = target?.let { info ->
+                                                latestAliases.indexOfFirst { it.id == info.key }
+                                            } ?: -1
+                                            val pinnedCount = if (latestAliases.firstOrNull()?.isPrimary == true) 1 else 0
+                                            if (fromIndex >= pinnedCount && toIndex >= pinnedCount && fromIndex != toIndex) {
+                                                orderedAliases = latestAliases.toMutableList().apply {
+                                                    add(toIndex, removeAt(fromIndex))
+                                                }
+                                            }
+                                            val ownInfo = visibleItems.firstOrNull { it.key == alias.id }
+                                            if (ownInfo != null) {
+                                                dragTranslationY = dragPointerY - (ownInfo.offset + dragPointerOffset)
+                                            }
+                                        }
+                                    },
+                                )
+                            }
+                        }
+                        .clickable { if (draggingAliasId == null) detailsAlias = alias },
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = cardColor, contentColor = strongText),
                 ) {
@@ -220,12 +294,16 @@ fun PiSpiAliasesScreen(
                                     color = strongText,
                                     maxLines = 1,
                                 )
-                                if (alias.isPrimary) {
+                                IconButton(
+                                    onClick = { if (!alias.isPrimary) viewModel.setPrimary(alias.id) },
+                                    enabled = !alias.isPrimary,
+                                    modifier = Modifier.size(32.dp),
+                                ) {
                                     Icon(
-                                        Icons.Default.Star,
-                                        contentDescription = null,
-                                        tint = Color(0xFFD69E00),
-                                        modifier = Modifier.size(16.dp),
+                                        imageVector = if (alias.isPrimary) Icons.Default.Star else Icons.Outlined.StarBorder,
+                                        contentDescription = stringResource(R.string.pispi_primary),
+                                        tint = if (alias.isPrimary) Color(0xFFD69E00) else softText,
+                                        modifier = Modifier.size(18.dp),
                                     )
                                 }
                             }
