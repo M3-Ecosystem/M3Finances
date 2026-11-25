@@ -13,7 +13,7 @@ interface PiSpiAliasDao {
     @Query("SELECT * FROM pi_spi_alias ORDER BY is_primary DESC, sort_order ASC, display_name COLLATE NOCASE ASC")
     fun observeAll(): Flow<List<PiSpiAliasEntity>>
 
-    @Query("SELECT * FROM pi_spi_alias ORDER BY is_primary DESC, display_name COLLATE NOCASE ASC")
+    @Query("SELECT * FROM pi_spi_alias ORDER BY is_primary DESC, sort_order ASC, display_name COLLATE NOCASE ASC")
     suspend fun getAll(): List<PiSpiAliasEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
