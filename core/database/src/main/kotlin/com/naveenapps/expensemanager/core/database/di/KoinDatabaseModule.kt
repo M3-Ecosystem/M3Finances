@@ -25,6 +25,7 @@ import com.naveenapps.expensemanager.core.database.MIGRATION_20_21
 import com.naveenapps.expensemanager.core.database.MIGRATION_21_22
 import com.naveenapps.expensemanager.core.database.MIGRATION_22_23
 import com.naveenapps.expensemanager.core.database.MIGRATION_23_24
+import com.naveenapps.expensemanager.core.database.MIGRATION_24_25
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
@@ -57,6 +58,7 @@ val DatabaseModule = module {
             MIGRATION_21_22,
             MIGRATION_22_23,
             MIGRATION_23_24,
+            MIGRATION_24_25,
         ).build()
     }
     single { get<ExpenseManagerDatabase>().categoryDao() }
