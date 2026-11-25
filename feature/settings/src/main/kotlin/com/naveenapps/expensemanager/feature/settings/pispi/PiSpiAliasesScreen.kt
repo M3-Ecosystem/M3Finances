@@ -107,7 +107,6 @@ fun PiSpiAliasesScreen(
     var editing by remember { mutableStateOf<PiSpiAlias?>(null) }
     var showEditor by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<PiSpiAlias?>(null) }
-    var qrAlias by remember { mutableStateOf<PiSpiAlias?>(null) }
     var detailsAlias by remember { mutableStateOf<PiSpiAlias?>(null) }
     val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val cardColor = if (isDark) MaterialTheme.colorScheme.surfaceVariant else Color(0xFFFFF8E8)
@@ -305,50 +304,6 @@ fun PiSpiAliasesScreen(
                 )
                 showEditor = false
             },
-        )
-    }
-    qrAlias?.let { alias ->
-        val logoBitmap = remember {
-            ContextCompat.getDrawable(context, R.drawable.pi_spi_logo)?.let { drawable ->
-                val width = drawable.intrinsicWidth.coerceAtLeast(1)
-                val height = drawable.intrinsicHeight.coerceAtLeast(1)
-                Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { bitmap ->
-                    val canvas = Canvas(bitmap)
-                    drawable.setBounds(0, 0, width, height)
-                    drawable.draw(canvas)
-                }
-            }
-        }
-        val qrBitmap = remember(alias.id, alias.shid, logoBitmap) {
-            runCatching { PiSpiQrCode.createBitmap(alias.shid, logo = logoBitmap) }.getOrNull()
-        }
-        AlertDialog(
-            onDismissRequest = { qrAlias = null },
-            title = { Text(stringResource(R.string.pispi_qr_title)) },
-            text = {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    if (qrBitmap != null) {
-                        Image(
-                            bitmap = qrBitmap.asImageBitmap(),
-                            contentDescription = stringResource(R.string.pispi_qr_cd),
-                            modifier = Modifier.size(240.dp),
-                        )
-                    } else {
-                        Text(stringResource(R.string.pispi_qr_error))
-                    }
-                    Text(alias.shid, style = MaterialTheme.typography.bodySmall)
-                    Text(
-                        stringResource(R.string.pispi_qr_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            },
-            confirmButton = { TextButton(onClick = { qrAlias = null }) { Text(stringResource(R.string.pispi_close)) } },
         )
     }
     deleting?.let { alias ->
