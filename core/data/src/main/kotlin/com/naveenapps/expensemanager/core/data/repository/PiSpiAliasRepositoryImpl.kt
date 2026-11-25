@@ -58,4 +58,5 @@ private fun PiSpiAlias.toEntity() = PiSpiAliasEntity(
     createdAt = createdAt,
     updatedAt = updatedAt,
     isPrimary = isPrimary,
+    sortOrder = sortOrder,
 )
