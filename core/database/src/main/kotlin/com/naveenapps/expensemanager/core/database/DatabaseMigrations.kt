@@ -433,3 +433,11 @@ internal val MIGRATION_22_23 = object : Migration(22, 23) {
         )
     }
 }
+
+
+/** Adds a persisted primary-alias flag without changing existing alias records. */
+internal val MIGRATION_23_24 = object : Migration(23, 24) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `pi_spi_alias` ADD COLUMN `is_primary` INTEGER NOT NULL DEFAULT 0")
+    }
+}
