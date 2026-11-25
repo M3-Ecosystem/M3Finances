@@ -65,6 +65,10 @@ class PiSpiAliasesViewModel(
         viewModelScope.launch { repository.setPrimaryAlias(id) }
     }
 
+    fun setAliasOrder(ids: List<String>) {
+        viewModelScope.launch { repository.setAliasOrder(ids) }
+    }
+
     fun delete(id: String) {
         viewModelScope.launch { repository.deleteAlias(id) }
     }
