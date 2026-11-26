@@ -40,7 +40,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.IosShare
 import androidx.compose.material.icons.filled.Search
@@ -338,11 +337,6 @@ fun PiSpiAliasesScreen(
                                 )
                             }
                         }
-                        Icon(
-                            Icons.Default.DragHandle,
-                            contentDescription = null,
-                            tint = softText.copy(alpha = 0.65f),
-                        )
                         Icon(
                             Icons.Default.ChevronRight,
                             contentDescription = null,
