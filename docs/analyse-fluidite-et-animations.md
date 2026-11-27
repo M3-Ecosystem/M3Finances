@@ -101,10 +101,17 @@ Mise à jour au fil du travail. **Rien n'est committé ni poussé** sans accord 
 | A8 — cycle de vie | ⏳ à faire (étape 3) | 72 sites |
 | A5 — clés / items | ⏳ à faire (étape 4) | prérequis des animations |
 | A2, A3, A4, A9, A10 | ⏳ | A10 = conservé tel quel (décision 3) |
-| B1–B5, B8 (motion system) | ⏳ | après la fluidité |
+| **B8** — motion system | ✅ **fait · compilé** | `core/designsystem/motion/MotionTokens.kt` : durées, 3 courbes, 5 specs nommées |
+| **B1** — transitions de navigation | ✅ **fait · compilé** | 4 specs branchées sur le `NavHost` : push 300 ms directionnel, pop miroir |
+| B2 — `animateItem()` sur les listes | ⏳ **bloqué par A5** | sans clés stables, l'animation serait fausse |
+| B3 — montants animés | ⏳ | nécessite de faire remonter les valeurs numériques (l'état ne porte que des chaînes formatées) |
+| B4 — `AnimatedContent` chargement/vide/contenu | ⏳ **couplé à A3** | même chantier : sans `isLoading`, il n'y a que deux états |
+| B5 — donut | ⏳ | une seule vue + animation de données |
+| B6 (press-scale) | ⏳ | à faire avec `MotionSpecs.press`, sur `AppCardView` |
 
-> ✅ **Validé en CI** — [run #46066124568](https://github.com/M3-Ecosystem/M3Finances/actions/runs/46066124568) :
-> `debug-apk` ✓ et `unit-test` ✓ (9 min), artefact `app-debug-apk` (37 Mo).
+> ✅ **Validé en CI** — runs [#46066124568](https://github.com/M3-Ecosystem/M3Finances/actions/runs/46066124568)
+> (étape 1) et [#46072351100](https://github.com/M3-Ecosystem/M3Finances/actions/runs/46072351100)
+> (motion) : `debug-apk` ✓ et `unit-test` ✓, artefact `app-debug-apk` (37 Mo).
 > Ce qui reste non vérifié automatiquement : `spotlessCheck` n'est lancé par aucun workflow (à lancer à
 > la main), et le ressenti du pager sur appareil.
 
