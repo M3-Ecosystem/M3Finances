@@ -71,6 +71,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.naveenapps.expensemanager.core.designsystem.motion.MotionTransitions
 import com.naveenapps.expensemanager.core.designsystem.utils.BackHandler
 import com.naveenapps.expensemanager.core.navigation.ExpenseManagerScreens
 import com.naveenapps.expensemanager.core.repository.ActivityComponentProvider
@@ -125,6 +126,13 @@ fun HomePageNavHostContainer(
     NavHost(
         navController = navHostController,
         startDestination = landingScreen,
+        // Without these, every navigation used NavHost's default: a 700 ms cross-fade with no
+        // direction, which reads as "slow" rather than "animated". The four specs live in
+        // core/designsystem/motion/MotionTokens.kt so every screen shares the same movement.
+        enterTransition = { MotionTransitions.screenEnter },
+        exitTransition = { MotionTransitions.screenExit },
+        popEnterTransition = { MotionTransitions.screenPopEnter },
+        popExitTransition = { MotionTransitions.screenPopExit },
     ) {
         this.expenseManagerNavigation(backupRepository)
     }
