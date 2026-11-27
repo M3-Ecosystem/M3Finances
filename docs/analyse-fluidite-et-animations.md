@@ -94,8 +94,8 @@ Mise à jour au fil du travail. **Rien n'est committé ni poussé** sans accord 
 
 | Constat | État | Détail |
 |---|---|---|
-| **A7** — regex précompilée | ✅ **fait** (à compiler) | `combiningDiacriticsRegex` hissée au niveau fichier dans `TransactionRepositoryImpl.kt` |
-| **A1** — pager | ✅ **fait** (à compiler) | `beyondViewportPageCount` : 3 → 1 dans `HomeScreen.kt` |
+| **A7** — regex précompilée | ✅ **fait · compilé · tests OK** | `combiningDiacriticsRegex` hissée au niveau fichier dans `TransactionRepositoryImpl.kt` |
+| **A1** — pager | ✅ **fait · compilé · tests OK** | `beyondViewportPageCount` : 3 → 1 dans `HomeScreen.kt` |
 | **B6** — feedback tactile | 🟡 **partiel** | Ripple rétabli sur les lignes de transaction (`indication = null` retiré). Le *press-scale* expressif reste à faire avec les tokens (§4.2) |
 | A12 — index SQLite | ⏳ à faire (étape 2) | migration 25 → 26 + test instrumenté |
 | A8 — cycle de vie | ⏳ à faire (étape 3) | 72 sites |
@@ -103,8 +103,10 @@ Mise à jour au fil du travail. **Rien n'est committé ni poussé** sans accord 
 | A2, A3, A4, A9, A10 | ⏳ | A10 = conservé tel quel (décision 3) |
 | B1–B5, B8 (motion system) | ⏳ | après la fluidité |
 
-> ⚠️ Aucune de ces modifications n'a pu être **compilée** dans l'environnement d'analyse (pas de JDK,
-> pas d'accès aux dépôts Maven). Validation par `./gradlew assembleDebug` côté machine de dev.
+> ✅ **Validé en CI** — [run #46066124568](https://github.com/M3-Ecosystem/M3Finances/actions/runs/46066124568) :
+> `debug-apk` ✓ et `unit-test` ✓ (9 min), artefact `app-debug-apk` (37 Mo).
+> Ce qui reste non vérifié automatiquement : `spotlessCheck` n'est lancé par aucun workflow (à lancer à
+> la main), et le ressenti du pager sur appareil.
 
 ---
 
