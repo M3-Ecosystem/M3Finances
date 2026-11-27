@@ -418,15 +418,17 @@ fun HomeScreen(
                 )
             }
 
-            // 1 and not 3: each page is a full screen with its own ViewModel, Room subscriptions
-            // and charts, so keeping all four composed (the old value, 3 with four pages) paid
-            // that cost on the very first frame for three screens nobody was looking at. Keeping
-            // one neighbour pre-composed still makes a swipe start instantly, which is the reason
-            // the bigger number was picked in the first place.
+            // 3 = all four pages stay composed. That is expensive on the very first frame (each
+            // page owns a ViewModel, its own Room subscriptions and charts), but it is what makes
+            // the tab swipe feel right: with 1, the pager had to compose a heavy screen *during*
+            // the gesture and the swipe became visibly worse on device. Tried and reverted — see
+            // A1 in docs/analyse-fluidite-et-animations.md. Revisit only once the pages themselves
+            // are cheap to compose (A2/A3/A5), and validate with FrameTimingMetric rather than by
+            // reasoning.
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.weight(1f),
-                beyondViewportPageCount = 1,
+                beyondViewportPageCount = 3,
             ) { page ->
                 when (pages[page]) {
                     HomeScreenBottomBarItems.Home -> {

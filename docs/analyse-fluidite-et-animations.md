@@ -95,7 +95,7 @@ Mise à jour au fil du travail. **Rien n'est committé ni poussé** sans accord 
 | Constat | État | Détail |
 |---|---|---|
 | **A7** — regex précompilée | ✅ **fait · compilé · tests OK** | `combiningDiacriticsRegex` hissée au niveau fichier dans `TransactionRepositoryImpl.kt` |
-| **A1** — pager | ✅ **fait · compilé · tests OK** | `beyondViewportPageCount` : 3 → 1 dans `HomeScreen.kt` |
+| **A1** — pager | ❌ **annulé (mesure terrain)** | `3 → 1` testé sur appareil : swipe **nettement pire**. Retour à `3`. Voir le constat mis à jour. |
 | **B6** — feedback tactile | 🟡 **partiel** | Ripple rétabli sur les lignes de transaction (`indication = null` retiré). Le *press-scale* expressif reste à faire avec les tokens (§4.2) |
 | A12 — index SQLite | ⏳ à faire (étape 2) | migration 25 → 26 + test instrumenté |
 | A8 — cycle de vie | ⏳ à faire (étape 3) | 72 sites |
@@ -130,10 +130,22 @@ concentré sur la première frame utile, plus de mémoire à maintenir. En contr
 fluide ensuite : c'est vraisemblablement la raison de ce réglage (compromis assumé), mais il est
 payé au pire moment.
 
-**Piste** — `beyondViewportPageCount = 0` (ou `1` pour garder l'onglet voisin), en vérifiant que les
-ViewModels survivent (ils sont scopés au `NavBackStackEntry`, pas à la page : `FilterViewModel` est
-déjà partagé entre 3 écrans, preuve que le mécanisme fonctionne). Si le swipe redevient saccadé,
-garder `1` et non `3`.
+**Piste initialement proposée** — `beyondViewportPageCount = 1`, en supposant que le coût de première
+frame pesait plus lourd que la fluidité du geste.
+
+**Résultat du test sur appareil (27/11) — PISTE INVALIDÉE.** Le swipe entre onglets est devenu
+**nettement plus désagréable** qu'avec `3` : « pire qu'avant ». Le mécanisme est clair : avec `3`,
+aucune composition ne se produit pendant le geste ; avec `1`, le pager doit composer et mesurer un
+écran complet (ViewModel + souscriptions Room + `AndroidView` MPAndroidChart) **au milieu du swipe**.
+La valeur d'origine n'était pas un oubli, c'était le prix assumé de la fluidité tactile.
+
+**Ce que ça change pour la suite** — On ne touche plus à ce réglage tant que les pages ne sont pas
+elles-mêmes bon marché à composer :
+1. A2 (un seul flux partagé au lieu de 4) et A3 (pas de reconstruction depuis un état vide) réduisent
+   le coût de composition d'une page ;
+2. seulement ensuite, retenter `1` — et **valider avec `FrameTimingMetric`** (§5), pas au raisonnement.
+   C'est exactement le genre de décision qu'une mesure tranche en 10 minutes et qu'un raisonnement
+   tranche à l'envers.
 
 ---
 
