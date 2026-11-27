@@ -51,6 +51,15 @@ object MotionEasing {
     val standard: Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 }
 
+object MotionScale {
+    /**
+     * How far a card shrinks under the finger. Small on purpose: a pressed state is feedback,
+     * not an effect. Anything below ~0.95 on a full-width card starts to look like the layout
+     * itself is moving.
+     */
+    const val PRESSED = 0.97f
+}
+
 object MotionSpecs {
     /** Screen slides (horizontal offsets). Deliberately a tween, never a spring. */
     val slide: FiniteAnimationSpec<IntOffset> =
