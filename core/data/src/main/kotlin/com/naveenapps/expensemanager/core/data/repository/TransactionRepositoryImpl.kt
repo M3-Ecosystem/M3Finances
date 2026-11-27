@@ -22,6 +22,17 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.text.Normalizer
 
+/**
+ * Precompiled once and shared by [TransactionRepositoryImpl.normalizeForSearch].
+ *
+ * The previous version called `"...".toRegex()` inside the function itself, so the pattern was
+ * recompiled on *every* call — and that function runs several times per transaction (notes,
+ * category name, both account names, then once per split item) for every keystroke typed in the
+ * search screen. At ~640 transactions that is thousands of regex compilations per character.
+ * `Regex` is thread-safe, so a single instance is safe to share between callers.
+ */
+private val combiningDiacriticsRegex = "\\p{InCombiningDiacriticalMarks}+".toRegex()
+
 class TransactionRepositoryImpl(
     private val transactionDao: TransactionDao,
     private val accountDao: AccountDao,
@@ -49,7 +60,7 @@ class TransactionRepositoryImpl(
      * SQL expressions. */
     private fun normalizeForSearch(text: String): String =
         Normalizer.normalize(text, Normalizer.Form.NFD)
-            .replace("\\p{InCombiningDiacriticalMarks}+".toRegex(), "")
+            .replace(combiningDiacriticsRegex, "")
             .lowercase()
 
     private fun Transaction.matchesSearch(normalizedQuery: String): Boolean {

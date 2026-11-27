@@ -418,10 +418,15 @@ fun HomeScreen(
                 )
             }
 
+            // 1 and not 3: each page is a full screen with its own ViewModel, Room subscriptions
+            // and charts, so keeping all four composed (the old value, 3 with four pages) paid
+            // that cost on the very first frame for three screens nobody was looking at. Keeping
+            // one neighbour pre-composed still makes a swipe start instantly, which is the reason
+            // the bigger number was picked in the first place.
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.weight(1f),
-                beyondViewportPageCount = 3,
+                beyondViewportPageCount = 1,
             ) { page ->
                 when (pages[page]) {
                     HomeScreenBottomBarItems.Home -> {
