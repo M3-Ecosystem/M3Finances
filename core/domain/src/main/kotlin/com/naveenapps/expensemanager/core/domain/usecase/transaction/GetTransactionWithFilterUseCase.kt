@@ -78,6 +78,7 @@ class GetTransactionWithFilterUseCase(
      * Loads transactions for a comparison window while preserving the user's account,
      * category and transaction-type filters.
      */
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun invokeForRange(startDate: Long, endDate: Long): Flow<List<Transaction>?> {
         return combine(
             settingsRepository.getTransactionTypes(),
