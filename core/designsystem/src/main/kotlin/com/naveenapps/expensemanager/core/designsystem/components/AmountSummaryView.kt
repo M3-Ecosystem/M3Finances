@@ -103,7 +103,8 @@ fun AmountInfoWidget(
     incomeAmount: String,
     balanceAmount: String,
     transactionPeriod: String,
-    trendText: String = "0.00%",
+    trendText: String = "—",
+    balanceSign: Int = 1,
     modifier: Modifier = Modifier,
 ) {
     val incomeColor = colorResource(
@@ -112,16 +113,26 @@ fun AmountInfoWidget(
     val expenseColor = colorResource(
         id = com.naveenapps.expensemanager.core.common.R.color.red_500,
     )
+    val cardGradient = when (balanceSign) {
+        -1 -> Brush.linearGradient(listOf(Color(0xFF632B2B), Color(0xFF321414), Color(0xFF190B0B)))
+        0 -> Brush.linearGradient(listOf(Color(0xFF343A40), Color(0xFF20252A), Color(0xFF15191D)))
+        else -> HeroGradient
+    }
+    val cardBorder = when (balanceSign) {
+        -1 -> Color(0xFF754040)
+        0 -> Color(0xFF454B52)
+        else -> HeroBorder
+    }
 
     AppCardView(
         modifier = modifier,
         shape = RoundedCornerShape(28.dp),
-        border = BorderStroke(1.dp, HeroBorder),
+        border = BorderStroke(1.dp, cardBorder),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(HeroGradient)
+                .background(cardGradient)
                 .drawBehind {
                     // Soft emerald halo anchored top-right — the "fintech glow"
                     // from the validated mock (Wallet/Revolut grammar).
@@ -156,24 +167,7 @@ fun AmountInfoWidget(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                // Neutral translucent trend chip — deliberately NOT green/red
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFFFFFFFF).copy(alpha = 0.10f))
-                        .border(1.dp, Color(0xFFFFFFFF).copy(alpha = 0.08f), RoundedCornerShape(8.dp))
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                ) {
-                    Text(
-                        text = trendText,
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = 0.2.sp,
-                            fontFeatureSettings = "tnum",
-                        ),
-                        color = Color(0xFFDDEBE2),
-                    )
-                }
+                TrendBadge(trendText = trendText)
             }
 
             Spacer(Modifier.height(12.dp))
@@ -214,6 +208,38 @@ fun AmountInfoWidget(
                 )
             }
         }
+    }
+}
+
+
+@Composable
+private fun TrendBadge(trendText: String) {
+    val trendColor = when {
+        trendText.startsWith("▲") -> Color(0xFF9AE6B4)
+        trendText.startsWith("▼") -> Color(0xFFFFB4AB)
+        else -> Color(0xFFDDE1E5)
+    }
+    val trendBackground = when {
+        trendText.startsWith("▲") -> Color(0xFF174B32).copy(alpha = 0.92f)
+        trendText.startsWith("▼") -> Color(0xFF542626).copy(alpha = 0.92f)
+        else -> Color(0xFFFFFFFF).copy(alpha = 0.10f)
+    }
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(trendBackground)
+            .border(1.dp, trendColor.copy(alpha = 0.18f), RoundedCornerShape(8.dp))
+            .padding(horizontal = 9.dp, vertical = 4.dp),
+    ) {
+        Text(
+            text = trendText,
+            style = MaterialTheme.typography.labelMedium.copy(
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.1.sp,
+                fontFeatureSettings = "tnum",
+            ),
+            color = trendColor,
+        )
     }
 }
 
@@ -281,6 +307,8 @@ fun AmountInfoWidgetCompact(
     incomeAmount: String,
     balanceAmount: String,
     transactionPeriod: String,
+    trendText: String = "—",
+    balanceSign: Int = 1,
     modifier: Modifier = Modifier,
 ) {
     val incomeColor = colorResource(
@@ -289,16 +317,26 @@ fun AmountInfoWidgetCompact(
     val expenseColor = colorResource(
         id = com.naveenapps.expensemanager.core.common.R.color.red_500,
     )
+    val cardGradient = when (balanceSign) {
+        -1 -> Brush.linearGradient(listOf(Color(0xFF632B2B), Color(0xFF321414), Color(0xFF190B0B)))
+        0 -> Brush.linearGradient(listOf(Color(0xFF343A40), Color(0xFF20252A), Color(0xFF15191D)))
+        else -> HeroGradient
+    }
+    val cardBorder = when (balanceSign) {
+        -1 -> Color(0xFF754040)
+        0 -> Color(0xFF454B52)
+        else -> HeroBorder
+    }
 
     AppCardView(
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
-        border = BorderStroke(1.dp, HeroBorder),
+        border = BorderStroke(1.dp, cardBorder),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(HeroGradient)
+                .background(cardGradient)
                 .drawBehind {
                     drawRect(
                         brush = Brush.radialGradient(
@@ -313,20 +351,27 @@ fun AmountInfoWidgetCompact(
                 }
                 .padding(14.dp),
         ) {
-            // ── Header — same grammar as the main hero ─────────────
-            Text(
-                text = (stringResource(R.string.total) +
-                    if (transactionPeriod.isNotBlank()) "  ·  $transactionPeriod" else "").uppercase(),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 1.2.sp,
-                    fontSize = 10.sp,
-                    fontFeatureSettings = "tnum",
-                ),
-                color = HeroLabel.copy(alpha = 0.9f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            // ── Header — compact period label and comparison badge ──
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = (stringResource(R.string.total) +
+                        if (transactionPeriod.isNotBlank()) "  ·  $transactionPeriod" else "").uppercase(),
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 1.2.sp,
+                        fontSize = 10.sp,
+                        fontFeatureSettings = "tnum",
+                    ),
+                    color = HeroLabel.copy(alpha = 0.9f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                TrendBadge(trendText = trendText)
+            }
 
             Spacer(Modifier.height(10.dp))
 
