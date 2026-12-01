@@ -37,13 +37,11 @@ import androidx.compose.material.icons.filled.AutoAwesome
 fun AnalysisScreen(
     viewModel: AnalysisScreenViewModel = koinViewModel(),
 ) {
-    val netWorthChart by viewModel.netWorthChartItems.collectAsState()
     val currentTheme by viewModel.currentTheme.collectAsState()
     val isDarkTheme = shouldUseDarkTheme(theme = currentTheme.mode)
     val aiReportState by viewModel.aiReportState.collectAsState()
 
     AnalysisScreenScaffoldView(
-        netWorthChart = netWorthChart,
         isDarkTheme = isDarkTheme,
         aiReportState = aiReportState,
         onGenerateAiReport = viewModel::generateAiReport,
@@ -54,7 +52,6 @@ fun AnalysisScreen(
 @Composable
 @androidx.compose.material3.ExperimentalMaterial3Api
 private fun AnalysisScreenScaffoldView(
-    netWorthChart: NetWorthUiChartData?,
     isDarkTheme: Boolean,
     aiReportState: AiReportState = AiReportState.Idle,
     onGenerateAiReport: () -> Unit = {},
@@ -73,7 +70,6 @@ private fun AnalysisScreenScaffoldView(
         }
     ) { innerPadding ->
         AnalysisScreenContent(
-            netWorthChart = netWorthChart,
             isDarkTheme = isDarkTheme,
             modifier = Modifier
                 .padding(top = innerPadding.calculateTopPadding())
@@ -112,7 +108,6 @@ private fun AnalysisScreenScaffoldView(
 
 @Composable
 private fun AnalysisScreenContent(
-    netWorthChart: NetWorthUiChartData?,
     isDarkTheme: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -123,13 +118,6 @@ private fun AnalysisScreenContent(
                 .padding(end = 6.dp),
         )
         AnalysisGraphScreen()
-        NetWorthGraphView(
-            netWorthChart = netWorthChart,
-            isDarkTheme = isDarkTheme,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-        )
     }
 }
 
@@ -139,7 +127,6 @@ private fun AnalysisScreenContent(
 fun AnalysisScreenPreview() {
     NaveenAppsPreviewTheme(padding = 0.dp) {
         AnalysisScreenScaffoldView(
-            netWorthChart = null,
             isDarkTheme = false,
         )
     }
