@@ -16,7 +16,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.naveenapps.designsystem.theme.NaveenAppsPreviewTheme
 import com.naveenapps.expensemanager.core.designsystem.ui.components.ExpenseManagerTopAppBar
-import com.naveenapps.expensemanager.core.designsystem.utils.shouldUseDarkTheme
 import com.naveenapps.expensemanager.feature.filter.FilterView
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -37,12 +36,9 @@ import androidx.compose.material.icons.filled.AutoAwesome
 fun AnalysisScreen(
     viewModel: AnalysisScreenViewModel = koinViewModel(),
 ) {
-    val currentTheme by viewModel.currentTheme.collectAsState()
-    val isDarkTheme = shouldUseDarkTheme(theme = currentTheme.mode)
     val aiReportState by viewModel.aiReportState.collectAsState()
 
     AnalysisScreenScaffoldView(
-        isDarkTheme = isDarkTheme,
         aiReportState = aiReportState,
         onGenerateAiReport = viewModel::generateAiReport,
         onDismissAiReport = viewModel::dismissAiReport
@@ -52,7 +48,6 @@ fun AnalysisScreen(
 @Composable
 @androidx.compose.material3.ExperimentalMaterial3Api
 private fun AnalysisScreenScaffoldView(
-    isDarkTheme: Boolean,
     aiReportState: AiReportState = AiReportState.Idle,
     onGenerateAiReport: () -> Unit = {},
     onDismissAiReport: () -> Unit = {}
@@ -70,7 +65,6 @@ private fun AnalysisScreenScaffoldView(
         }
     ) { innerPadding ->
         AnalysisScreenContent(
-            isDarkTheme = isDarkTheme,
             modifier = Modifier
                 .padding(top = innerPadding.calculateTopPadding())
                 .fillMaxSize()
@@ -108,7 +102,6 @@ private fun AnalysisScreenScaffoldView(
 
 @Composable
 private fun AnalysisScreenContent(
-    isDarkTheme: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
@@ -127,7 +120,6 @@ private fun AnalysisScreenContent(
 fun AnalysisScreenPreview() {
     NaveenAppsPreviewTheme(padding = 0.dp) {
         AnalysisScreenScaffoldView(
-            isDarkTheme = false,
         )
     }
 }
