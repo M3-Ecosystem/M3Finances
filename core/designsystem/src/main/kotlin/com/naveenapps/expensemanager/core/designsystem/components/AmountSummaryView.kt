@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
@@ -223,6 +224,7 @@ fun AmountInfoWidget(
 }
 
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TrendBadge(trendText: String) {
     val trendColor = when {
