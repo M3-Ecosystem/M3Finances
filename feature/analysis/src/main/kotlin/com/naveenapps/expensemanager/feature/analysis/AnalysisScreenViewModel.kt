@@ -163,7 +163,7 @@ class AnalysisScreenViewModel(
                             when {
                                 change > 0.0001 -> "▲ +$formatted %"
                                 change < -0.0001 -> "▼ −$formatted %"
-                                else -> "—"
+                                else -> "0,0 %"
                             }
                         }
                         _expenseFlowState.value = _expenseFlowState.value.copy(trendText = trendText)
