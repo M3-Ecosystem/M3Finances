@@ -37,6 +37,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.naveenapps.designsystem.theme.NaveenAppsPreviewTheme
 import com.naveenapps.designsystem.utils.AppPreviewsLightAndDarkMode
 import com.naveenapps.expensemanager.core.designsystem.R
@@ -123,6 +125,11 @@ fun AmountInfoWidget(
         0 -> Color(0xFF454B52)
         else -> HeroBorder
     }
+    val glowColor = when (balanceSign) {
+        -1 -> Color(0xFFD45A5A)
+        0 -> Color(0xFF87909A)
+        else -> Color(0xFF2FA36B)
+    }
 
     AppCardView(
         modifier = modifier,
@@ -139,8 +146,8 @@ fun AmountInfoWidget(
                     drawRect(
                         brush = Brush.radialGradient(
                             colors = listOf(
-                                Color(0xFF2FA36B).copy(alpha = 0.40f),
-                                Color(0xFF2FA36B).copy(alpha = 0f),
+                                glowColor.copy(alpha = 0.40f),
+                                glowColor.copy(alpha = 0f),
                             ),
                             center = Offset(size.width * 0.88f, -size.height * 0.30f),
                             radius = size.width * 0.80f,
@@ -229,6 +236,7 @@ private fun TrendBadge(trendText: String) {
             .clip(RoundedCornerShape(8.dp))
             .background(trendBackground)
             .border(1.dp, trendColor.copy(alpha = 0.18f), RoundedCornerShape(8.dp))
+            .semantics { contentDescription = "Évolution par rapport au mois précédent" }
             .padding(horizontal = 9.dp, vertical = 4.dp),
     ) {
         Text(
@@ -327,6 +335,11 @@ fun AmountInfoWidgetCompact(
         0 -> Color(0xFF454B52)
         else -> HeroBorder
     }
+    val glowColor = when (balanceSign) {
+        -1 -> Color(0xFFD45A5A)
+        0 -> Color(0xFF87909A)
+        else -> Color(0xFF2FA36B)
+    }
 
     AppCardView(
         modifier = modifier,
@@ -341,8 +354,8 @@ fun AmountInfoWidgetCompact(
                     drawRect(
                         brush = Brush.radialGradient(
                             colors = listOf(
-                                Color(0xFF2FA36B).copy(alpha = 0.36f),
-                                Color(0xFF2FA36B).copy(alpha = 0f),
+                                glowColor.copy(alpha = 0.36f),
+                                glowColor.copy(alpha = 0f),
                             ),
                             center = Offset(size.width * 0.88f, -size.height * 0.30f),
                             radius = size.width * 0.85f,
