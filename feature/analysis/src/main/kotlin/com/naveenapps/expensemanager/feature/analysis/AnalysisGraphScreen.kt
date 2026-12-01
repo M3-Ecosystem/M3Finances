@@ -138,6 +138,8 @@ fun IncomeExpenseBalanceView(
             incomeAmount = expenseFlowState.income,
             balanceAmount = expenseFlowState.balance,
             transactionPeriod = transactionPeriod,
+            trendText = expenseFlowState.trendText,
+            balanceSign = expenseFlowState.balanceSign,
             modifier = modifier,
         )
     } else {
@@ -146,6 +148,8 @@ fun IncomeExpenseBalanceView(
             incomeAmount = expenseFlowState.income,
             balanceAmount = expenseFlowState.balance,
             transactionPeriod = transactionPeriod,
+            trendText = expenseFlowState.trendText,
+            balanceSign = expenseFlowState.balanceSign,
             modifier = modifier,
         )
     }
