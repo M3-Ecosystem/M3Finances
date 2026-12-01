@@ -22,6 +22,10 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -231,23 +235,33 @@ private fun TrendBadge(trendText: String) {
         trendText.startsWith("▼") -> Color(0xFF542626).copy(alpha = 0.92f)
         else -> Color(0xFFFFFFFF).copy(alpha = 0.10f)
     }
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(trendBackground)
-            .border(1.dp, trendColor.copy(alpha = 0.18f), RoundedCornerShape(8.dp))
-            .semantics { contentDescription = "Évolution par rapport au mois précédent" }
-            .padding(horizontal = 9.dp, vertical = 4.dp),
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+        tooltip = {
+            PlainTooltip {
+                Text("Comparaison avec le mois précédent")
+            }
+        },
+        state = rememberTooltipState(),
     ) {
-        Text(
-            text = trendText,
-            style = MaterialTheme.typography.labelMedium.copy(
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 0.1.sp,
-                fontFeatureSettings = "tnum",
-            ),
-            color = trendColor,
-        )
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .background(trendBackground)
+                .border(1.dp, trendColor.copy(alpha = 0.18f), RoundedCornerShape(8.dp))
+                .semantics { contentDescription = "Évolution par rapport au mois précédent" }
+                .padding(horizontal = 9.dp, vertical = 4.dp),
+        ) {
+            Text(
+                text = trendText,
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 0.1.sp,
+                    fontFeatureSettings = "tnum",
+                ),
+                color = trendColor,
+            )
+        }
     }
 }
 
