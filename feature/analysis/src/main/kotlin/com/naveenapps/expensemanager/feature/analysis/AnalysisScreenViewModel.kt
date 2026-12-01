@@ -7,9 +7,9 @@ import com.naveenapps.expensemanager.core.domain.usecase.settings.filter.dateran
 import com.naveenapps.expensemanager.core.domain.usecase.settings.theme.GetCurrentThemeUseCase
 import com.naveenapps.expensemanager.core.repository.SettingsRepository
 import com.naveenapps.expensemanager.core.domain.usecase.transaction.GetAmountStateUseCase
+import com.naveenapps.expensemanager.core.domain.usecase.transaction.GetTransactionWithFilterUseCase
 import com.naveenapps.expensemanager.core.domain.usecase.transaction.GetAverageDataUseCase
 import com.naveenapps.expensemanager.core.domain.usecase.transaction.GetChartDataUseCase
-import com.naveenapps.expensemanager.core.domain.usecase.networth.GetNetWorthChartDataUseCase
 import com.naveenapps.expensemanager.core.model.AverageData
 import com.naveenapps.expensemanager.core.model.ExpenseFlowState
 import com.naveenapps.expensemanager.core.model.Theme
@@ -21,9 +21,14 @@ import com.patrykandpatrick.vico.core.entry.entryOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import java.text.NumberFormat
+import java.util.Calendar
+import java.util.Locale
+import kotlin.math.abs
 
 
 class AnalysisScreenViewModel(
@@ -32,8 +37,8 @@ class AnalysisScreenViewModel(
     getAverageDataUseCase: GetAverageDataUseCase,
     getAmountStateUseCase: GetAmountStateUseCase,
     getDateRangeUseCase: GetDateRangeUseCase,
+    private val getTransactionWithFilterUseCase: GetTransactionWithFilterUseCase,
     private val settingsRepository: SettingsRepository,
-    getNetWorthChartDataUseCase: GetNetWorthChartDataUseCase,
     private val geminiRepository: com.naveenapps.expensemanager.core.repository.GeminiRepository
 ) : ViewModel() {
 
@@ -73,9 +78,6 @@ class AnalysisScreenViewModel(
     )
     val averageData = _averageData.asStateFlow()
 
-    private val _netWorthChartItems = MutableStateFlow<NetWorthUiChartData?>(null)
-    val netWorthChartItems = _netWorthChartItems.asStateFlow()
-
     init {
         getChartDataUseCase.invoke().onEach { response ->
             _graphItems.value = AnalysisUiData(
@@ -103,8 +105,71 @@ class AnalysisScreenViewModel(
         }.launchIn(viewModelScope)
 
         getAmountStateUseCase.invoke().onEach { response ->
-            _expenseFlowState.value = response
+            _expenseFlowState.value = _expenseFlowState.value.copy(
+                income = response.income,
+                expense = response.expense,
+                balance = response.balance,
+                balanceSign = response.balanceSign,
+            )
         }.launchIn(viewModelScope)
+
+        // Compare the selected period with the same calendar window one month earlier.
+        combine(
+            getDateRangeUseCase.invoke(),
+            getTransactionWithFilterUseCase.invoke(),
+        ) { dateRange, currentTransactions -> dateRange to currentTransactions }
+            .onEach { (dateRange, currentTransactions) ->
+                if (dateRange.type == com.naveenapps.expensemanager.core.model.DateRangeType.ALL) {
+                    _expenseFlowState.value = _expenseFlowState.value.copy(trendText = "—")
+                } else {
+                    val start = dateRange.dateRanges.getOrNull(0)
+                    val end = dateRange.dateRanges.getOrNull(1)
+                    if (start == null || end == null || end < start) {
+                        _expenseFlowState.value = _expenseFlowState.value.copy(trendText = "—")
+                    } else {
+                        val previousStart = Calendar.getInstance().apply {
+                            timeInMillis = start
+                            add(Calendar.MONTH, -1)
+                        }.timeInMillis
+                        val previousEnd = Calendar.getInstance().apply {
+                            timeInMillis = end
+                            add(Calendar.MONTH, -1)
+                        }.timeInMillis
+                        val previousTransactions = getTransactionWithFilterUseCase
+                            .invokeForRange(previousStart, previousEnd)
+                            .firstOrNull()
+                        val currentBalance = currentTransactions.orEmpty().sumOf { transaction ->
+                            when (transaction.type) {
+                                com.naveenapps.expensemanager.core.model.TransactionType.INCOME -> transaction.amount.amount
+                                com.naveenapps.expensemanager.core.model.TransactionType.EXPENSE -> -transaction.amount.amount
+                                else -> 0.0
+                            }
+                        }
+                        val previousBalance = previousTransactions.orEmpty().sumOf { transaction ->
+                            when (transaction.type) {
+                                com.naveenapps.expensemanager.core.model.TransactionType.INCOME -> transaction.amount.amount
+                                com.naveenapps.expensemanager.core.model.TransactionType.EXPENSE -> -transaction.amount.amount
+                                else -> 0.0
+                            }
+                        }
+                        val trendText = if (abs(previousBalance) < 0.01) {
+                            "—"
+                        } else {
+                            val change = ((currentBalance - previousBalance) / abs(previousBalance)) * 100.0
+                            val formatted = NumberFormat.getNumberInstance(Locale.getDefault()).apply {
+                                minimumFractionDigits = 1
+                                maximumFractionDigits = 1
+                            }.format(abs(change))
+                            when {
+                                change > 0.0001 -> "▲ +$formatted %"
+                                change < -0.0001 -> "▼ −$formatted %"
+                                else -> "—"
+                            }
+                        }
+                        _expenseFlowState.value = _expenseFlowState.value.copy(trendText = trendText)
+                    }
+                }
+            }.launchIn(viewModelScope)
 
         getCurrentThemeUseCase.invoke().onEach {
             _currentTheme.value = it
@@ -122,18 +187,6 @@ class AnalysisScreenViewModel(
             _isCompactSummary.value = it
         }.launchIn(viewModelScope)
 
-        getNetWorthChartDataUseCase.invoke().onEach { response ->
-            _netWorthChartItems.value = response?.let { chart ->
-                NetWorthUiChartData(
-                    chartData = ChartEntryModelProducer(
-                        listOf(
-                            chart.chartData.map { entry -> entryOf(entry.index, entry.total) },
-                        ),
-                    ).getModel(),
-                    dates = chart.dates,
-                )
-            }
-        }.launchIn(viewModelScope)
     }
 
     private val _aiReportState = MutableStateFlow<AiReportState>(AiReportState.Idle)
@@ -204,7 +257,3 @@ data class AnalysisUiChartData(
     val title: String? = null,
 )
 
-data class NetWorthUiChartData(
-    val chartData: ChartEntryModel,
-    val dates: List<String>,
-)
