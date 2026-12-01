@@ -73,6 +73,54 @@ class GetTransactionWithFilterUseCase(
             }
         }
     }
+
+    /**
+     * Loads transactions for a comparison window while preserving the user's account,
+     * category and transaction-type filters.
+     */
+    fun invokeForRange(startDate: Long, endDate: Long): Flow<List<Transaction>?> {
+        return combine(
+            settingsRepository.getTransactionTypes(),
+            settingsRepository.getCategories(),
+            settingsRepository.getAccounts(),
+        ) { selectedTransactionTypes, selectedCategories, selectedAccounts ->
+
+            val transactionTypes: List<Int> = if (selectedTransactionTypes.isNullOrEmpty()) {
+                TransactionType.entries.map { it.ordinal }
+            } else {
+                selectedTransactionTypes.map { it.ordinal }
+            }
+
+            val accounts: List<String> = if (selectedAccounts.isNullOrEmpty()) {
+                accountRepository.getAccounts().firstOrNull()?.map { it.id } ?: emptyList()
+            } else {
+                selectedAccounts
+            }
+
+            val categories: List<String> = if (selectedCategories.isNullOrEmpty()) {
+                categoryRepository.getCategories().firstOrNull()?.map { it.id } ?: emptyList()
+            } else {
+                selectedCategories
+            }
+
+            FilterValue(
+                DateRangeType.CUSTOM,
+                listOf(startDate, endDate),
+                accounts,
+                categories,
+                transactionTypes,
+            )
+        }.flatMapLatest { filter ->
+            transactionRepository.getFilteredTransaction(
+                filter.accounts,
+                filter.categories,
+                filter.transactionTypes,
+                filter.filterRange[0],
+                filter.filterRange[1],
+            )
+        }
+    }
+
 }
 
 data class FilterValue(
