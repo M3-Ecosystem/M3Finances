@@ -307,6 +307,8 @@ private fun DashboardScreenContent(
                 transactionPeriod = state.transactionPeriod,
                 expenseFlowState = state.expenseFlowState,
                 isCompact = state.isCompactSummary,
+                amountsHidden = state.amountsHidden,
+                onToggleAmountsVisibility = { onAction(DashboardAction.ToggleAmountsVisibility) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 16.dp, end = 16.dp, top = 16.dp),
@@ -381,6 +383,7 @@ private fun DashboardScreenContent(
                                     ?: "",
                                 amountTextColor = colorResource(id = it.amountTextColor),
                                 isMuted = kotlin.math.abs(it.amount.amount) < 0.005,
+                                amountsHidden = state.amountsHidden,
                                 onItemClick = {
                                     onAction.invoke(DashboardAction.OpenAccountEdit(it))
                                 }
@@ -594,6 +597,8 @@ fun IncomeExpenseBalanceView(
     transactionPeriod: String,
     modifier: Modifier = Modifier,
     isCompact: Boolean = false,
+    amountsHidden: Boolean = false,
+    onToggleAmountsVisibility: (() -> Unit)? = null,
 ) {
     if (isCompact) {
         AmountInfoWidgetCompact(
@@ -602,6 +607,8 @@ fun IncomeExpenseBalanceView(
             incomeAmount = expenseFlowState.income,
             balanceAmount = expenseFlowState.balance,
             transactionPeriod = transactionPeriod,
+            amountsHidden = amountsHidden,
+            onToggleAmountsVisibility = onToggleAmountsVisibility,
         )
     } else {
         AmountInfoWidget(
@@ -611,6 +618,8 @@ fun IncomeExpenseBalanceView(
             balanceAmount = expenseFlowState.balance,
             transactionPeriod = transactionPeriod,
             trendText = expenseFlowState.trendText,
+            amountsHidden = amountsHidden,
+            onToggleAmountsVisibility = onToggleAmountsVisibility,
         )
     }
 }

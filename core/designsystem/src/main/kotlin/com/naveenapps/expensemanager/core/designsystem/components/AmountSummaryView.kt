@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.TooltipBox
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -113,6 +115,8 @@ fun AmountInfoWidget(
     trendText: String = "—",
     balanceSign: Int = 1,
     modifier: Modifier = Modifier,
+    amountsHidden: Boolean = false,
+    onToggleAmountsVisibility: (() -> Unit)? = null,
 ) {
     val incomeColor = colorResource(
         id = com.naveenapps.expensemanager.core.common.R.color.green_500,
@@ -120,17 +124,17 @@ fun AmountInfoWidget(
     val expenseColor = colorResource(
         id = com.naveenapps.expensemanager.core.common.R.color.red_500,
     )
-    val cardGradient = when (balanceSign) {
+    val cardGradient = when (if (amountsHidden) 0 else balanceSign) {
         -1 -> Brush.linearGradient(listOf(Color(0xFF632B2B), Color(0xFF321414), Color(0xFF190B0B)))
         0 -> Brush.linearGradient(listOf(Color(0xFF343A40), Color(0xFF20252A), Color(0xFF15191D)))
         else -> HeroGradient
     }
-    val cardBorder = when (balanceSign) {
+    val cardBorder = when (if (amountsHidden) 0 else balanceSign) {
         -1 -> Color(0xFF754040)
         0 -> Color(0xFF454B52)
         else -> HeroBorder
     }
-    val glowColor = when (balanceSign) {
+    val glowColor = when (if (amountsHidden) 0 else balanceSign) {
         -1 -> Color(0xFFD45A5A)
         0 -> Color(0xFF87909A)
         else -> Color(0xFF2FA36B)
@@ -179,13 +183,22 @@ fun AmountInfoWidget(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                TrendBadge(trendText = trendText)
+                if (onToggleAmountsVisibility != null) {
+                    AmountsVisibilityToggle(
+                        amountsHidden = amountsHidden,
+                        onClick = onToggleAmountsVisibility,
+                    )
+                }
+                if (!amountsHidden) {
+                    TrendBadge(trendText = trendText)
+                }
             }
 
             Spacer(Modifier.height(12.dp))
 
-            AmountText(
+            MaskableAmountText(
                 text = balanceAmount,
+                hidden = amountsHidden,
                 numberStyle = MaterialTheme.typography.headlineLarge.copy(
                     fontWeight = FontWeight.Black,
                     letterSpacing = (-0.8).sp,
@@ -209,6 +222,7 @@ fun AmountInfoWidget(
                     tintColor = expenseColor,
                     modifier = Modifier.weight(1f),
                     cardColor = HeroCell,
+                    hidden = amountsHidden,
                 )
                 SummaryCard(
                     label = stringResource(R.string.income),
@@ -217,12 +231,34 @@ fun AmountInfoWidget(
                     tintColor = incomeColor,
                     modifier = Modifier.weight(1f),
                     cardColor = HeroCell,
+                    hidden = amountsHidden,
                 )
             }
         }
     }
 }
 
+
+@Composable
+private fun AmountsVisibilityToggle(
+    amountsHidden: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // Comme sur la maquette : œil ouvert = montants masqués (toucher pour afficher),
+    // œil barré = montants visibles (toucher pour masquer).
+    val label = stringResource(if (amountsHidden) R.string.show_amounts else R.string.hide_amounts)
+    IconButton(onClick = onClick, modifier = modifier.size(32.dp)) {
+        Icon(
+            painter = painterResource(
+                if (amountsHidden) R.drawable.ic_visibility else R.drawable.ic_visibility_off,
+            ),
+            contentDescription = label,
+            tint = HeroLabel,
+            modifier = Modifier.size(18.dp),
+        )
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -275,6 +311,7 @@ private fun SummaryCard(
     tintColor: Color,
     modifier: Modifier = Modifier,
     cardColor: Color = Color(0xFFFFFFFF).copy(alpha = 0.08f),
+    hidden: Boolean = false,
 ) {
     Column(
         modifier = modifier
@@ -310,8 +347,9 @@ private fun SummaryCard(
 
         Spacer(Modifier.height(10.dp))
 
-        AmountText(
+        MaskableAmountText(
             text = amount,
+            hidden = hidden,
             numberStyle = MaterialTheme.typography.titleMedium.copy(
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.3).sp,
@@ -334,6 +372,8 @@ fun AmountInfoWidgetCompact(
     trendText: String = "—",
     balanceSign: Int = 1,
     modifier: Modifier = Modifier,
+    amountsHidden: Boolean = false,
+    onToggleAmountsVisibility: (() -> Unit)? = null,
 ) {
     val incomeColor = colorResource(
         id = com.naveenapps.expensemanager.core.common.R.color.green_500,
@@ -341,17 +381,17 @@ fun AmountInfoWidgetCompact(
     val expenseColor = colorResource(
         id = com.naveenapps.expensemanager.core.common.R.color.red_500,
     )
-    val cardGradient = when (balanceSign) {
+    val cardGradient = when (if (amountsHidden) 0 else balanceSign) {
         -1 -> Brush.linearGradient(listOf(Color(0xFF632B2B), Color(0xFF321414), Color(0xFF190B0B)))
         0 -> Brush.linearGradient(listOf(Color(0xFF343A40), Color(0xFF20252A), Color(0xFF15191D)))
         else -> HeroGradient
     }
-    val cardBorder = when (balanceSign) {
+    val cardBorder = when (if (amountsHidden) 0 else balanceSign) {
         -1 -> Color(0xFF754040)
         0 -> Color(0xFF454B52)
         else -> HeroBorder
     }
-    val glowColor = when (balanceSign) {
+    val glowColor = when (if (amountsHidden) 0 else balanceSign) {
         -1 -> Color(0xFFD45A5A)
         0 -> Color(0xFF87909A)
         else -> Color(0xFF2FA36B)
@@ -399,7 +439,15 @@ fun AmountInfoWidgetCompact(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                TrendBadge(trendText = trendText)
+                if (onToggleAmountsVisibility != null) {
+                    AmountsVisibilityToggle(
+                        amountsHidden = amountsHidden,
+                        onClick = onToggleAmountsVisibility,
+                    )
+                }
+                if (!amountsHidden) {
+                    TrendBadge(trendText = trendText)
+                }
             }
 
             Spacer(Modifier.height(10.dp))
@@ -415,6 +463,7 @@ fun AmountInfoWidgetCompact(
                     icon = Icons.Default.ArrowDownward,
                     tintColor = incomeColor,
                     modifier = Modifier.weight(1f),
+                    hidden = amountsHidden,
                 )
                 CompactAmountCell(
                     label = stringResource(id = R.string.expense),
@@ -422,10 +471,12 @@ fun AmountInfoWidgetCompact(
                     icon = Icons.Default.ArrowUpward,
                     tintColor = expenseColor,
                     modifier = Modifier.weight(1f),
+                    hidden = amountsHidden,
                 )
                 CompactBalanceCell(
                     amount = balanceAmount,
                     modifier = Modifier.weight(1f),
+                    hidden = amountsHidden,
                 )
             }
         }
@@ -439,6 +490,7 @@ private fun CompactAmountCell(
     icon: ImageVector,
     tintColor: Color,
     modifier: Modifier = Modifier,
+    hidden: Boolean = false,
 ) {
     Column(
         modifier = modifier
@@ -464,8 +516,9 @@ private fun CompactAmountCell(
             )
         }
         Spacer(Modifier.height(4.dp))
-        AmountText(
+        MaskableAmountText(
             text = amount,
+            hidden = hidden,
             numberStyle = MaterialTheme.typography.bodyMedium.copy(
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.3).sp,
@@ -483,6 +536,7 @@ private fun CompactAmountCell(
 private fun CompactBalanceCell(
     amount: String,
     modifier: Modifier = Modifier,
+    hidden: Boolean = false,
 ) {
     Column(
         modifier = modifier
@@ -499,8 +553,9 @@ private fun CompactBalanceCell(
             color = HeroLabel,
         )
         Spacer(Modifier.height(4.dp))
-        AmountText(
+        MaskableAmountText(
             text = amount,
+            hidden = hidden,
             numberStyle = MaterialTheme.typography.bodyMedium.copy(
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.3).sp,

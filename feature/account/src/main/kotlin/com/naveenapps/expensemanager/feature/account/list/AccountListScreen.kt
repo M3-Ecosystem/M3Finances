@@ -55,7 +55,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.naveenapps.designsystem.theme.NaveenAppsPreviewTheme
 import com.naveenapps.expensemanager.core.designsystem.components.EmptyItem
-import com.naveenapps.expensemanager.core.designsystem.components.AmountText
+import com.naveenapps.expensemanager.core.designsystem.components.MASKED_AMOUNT
+import com.naveenapps.expensemanager.core.designsystem.components.MaskableAmountText
 import com.naveenapps.expensemanager.core.designsystem.ui.components.AppCardView
 import com.naveenapps.expensemanager.core.designsystem.ui.components.AppCardViewDefaults
 import com.naveenapps.expensemanager.core.designsystem.ui.components.ExpenseManagerTopAppBar
@@ -236,16 +237,18 @@ fun DashBoardAccountItem(
     amountTextColor: Color,
     modifier: Modifier = Modifier,
     isMuted: Boolean = false,
+    amountsHidden: Boolean = false,
     onItemClick: (() -> Unit) = {}
 ) {
     val context = LocalContext.current
     val hasCreditLimit = !availableCreditLimit.isNullOrBlank()
     // Accounts with no money vanish into a muted grey — only accounts holding
     // money compete for attention (mock: "config pc · 0 FCFA" greyed out).
-    val effectiveAmountColor = if (isMuted) {
-        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
-    } else {
-        amountTextColor
+    // Masqué : couleur neutre, sinon rouge/gris trahiraient le signe ou un solde nul.
+    val effectiveAmountColor = when {
+        amountsHidden -> MaterialTheme.colorScheme.onSurface
+        isMuted -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+        else -> amountTextColor
     }
 
     AppCardView(
@@ -294,8 +297,9 @@ fun DashBoardAccountItem(
             Spacer(Modifier.height(12.dp))
 
             // ── Amount — tabular figures, reduced FCFA ─────────────
-            AmountText(
+            MaskableAmountText(
                 text = amount,
+                hidden = amountsHidden,
                 color = effectiveAmountColor,
                 numberStyle = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Bold,
@@ -314,7 +318,7 @@ fun DashBoardAccountItem(
                 text = if (hasCreditLimit) {
                     stringResource(
                         id = R.string.available_limit,
-                        availableCreditLimit,
+                        if (amountsHidden) MASKED_AMOUNT else availableCreditLimit,
                     )
                 } else {
                     " "
