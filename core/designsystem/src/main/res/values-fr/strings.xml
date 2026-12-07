@@ -25,4 +25,7 @@
     <string name="change">Modifier</string>
     <string name="add_new">Ajouter</string>
     <string name="no_account_available">Aucun compte disponible\\nAppuyez sur le bouton + pour créer votre premier compte</string>
+    <string name="amount_hidden">Montants masqués</string>
+    <string name="show_amounts">Afficher les montants</string>
+    <string name="hide_amounts">Masquer les montants</string>
 </resources>

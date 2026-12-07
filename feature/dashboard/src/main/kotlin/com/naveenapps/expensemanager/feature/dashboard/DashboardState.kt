@@ -25,4 +25,6 @@ data class DashboardState(
     val isRequiredIncomeAligned: Boolean = false,
     val isCurrentMonth: Boolean = true,
     val showRequiredIncomeConfirmation: Boolean = false,
+    /** Montants masqués par défaut à chaque lancement de l'app (état en mémoire, jamais enregistré). */
+    val amountsHidden: Boolean = true,
 )
