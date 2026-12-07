@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -31,8 +32,10 @@ import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.EditCalendar
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -57,9 +60,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.naveenapps.designsystem.theme.NaveenAppsPreviewTheme
 import com.naveenapps.designsystem.utils.AppPreviewsLightAndDarkMode
 import com.naveenapps.expensemanager.core.common.utils.toCompleteDateWithDate
@@ -216,24 +223,39 @@ private fun TransactionCreateScreenContent(
                 },
             )
         },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { onAction.invoke(TransactionCreateAction.Save) },
-                icon = {
+        bottomBar = {
+            Surface(
+                color = MaterialTheme.colorScheme.background,
+            ) {
+                Button(
+                    onClick = { onAction.invoke(TransactionCreateAction.Save) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 16.dp, top = 8.dp)
+                        .height(52.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = androidx.compose.ui.graphics.Color(0xFF15803D),
+                        contentColor = androidx.compose.ui.graphics.Color.White,
+                    ),
+                ) {
                     Icon(
                         imageVector = if (state.isFutureDate && !state.showDeleteButton) Icons.Default.DateRange else Icons.Default.Done,
                         contentDescription = null,
                     )
-                },
-                text = {
+                    Spacer(Modifier.width(8.dp))
                     Text(
                         text = if (state.isFutureDate && !state.showDeleteButton)
                             stringResource(R.string.schedule)
                         else
-                            stringResource(R.string.save)
+                            stringResource(R.string.save),
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        ),
                     )
-                },
-            )
+                }
+            }
         },
     ) { innerPadding ->
         TransactionCreateScreen(
@@ -390,6 +412,12 @@ private fun TransactionCreateContent(
                         onValueChange = state.amount.onValueChange,
                         label = R.string.amount,
                         errorMessage = stringResource(id = R.string.amount_error_message),
+                        textStyle = MaterialTheme.typography.headlineSmall.copy(
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
+                            fontSize = 26.sp,
+                            letterSpacing = (-0.5).sp,
+                            fontFeatureSettings = "tnum",
+                        ),
                         trailingIcon = {
                             IconButton(
                                 onClick = { onAction.invoke(TransactionCreateAction.ShowNumberPad) },
@@ -406,11 +434,28 @@ private fun TransactionCreateContent(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
+                        // Date & time fields carry an emerald accent (mock):
+                        // green border + green label, always on.
+                        val fieldAccent = if (isSystemInDarkTheme()) {
+                            Color(0xFF34D399)
+                        } else {
+                            Color(0xFF15803D)
+                        }
+                        val accentFieldColors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = fieldAccent,
+                            unfocusedBorderColor = fieldAccent,
+                            focusedLabelColor = fieldAccent,
+                            unfocusedLabelColor = fieldAccent,
+                            cursorColor = fieldAccent,
+                            focusedLeadingIconColor = fieldAccent,
+                            unfocusedLeadingIconColor = fieldAccent,
+                        )
                         ClickableTextField(
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1.3f),
                             value = state.dateTime.toCompleteDateWithDate(),
                             label = R.string.select_date,
                             leadingIcon = Icons.Outlined.EditCalendar,
+                            colors = accentFieldColors,
                             onClick = {
                                 focusManager.clearFocus(force = true)
                                 onAction.invoke(TransactionCreateAction.ShowDateSelection)
@@ -421,6 +466,7 @@ private fun TransactionCreateContent(
                             value = state.dateTime.toTimeAndMinutes(),
                             label = R.string.select_time,
                             leadingIcon = Icons.Outlined.AccessTime,
+                            colors = accentFieldColors,
                             onClick = {
                                 onAction.invoke(TransactionCreateAction.ShowTimeSelection)
                             },

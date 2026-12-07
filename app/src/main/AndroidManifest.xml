@@ -11,6 +11,15 @@
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
 
+    <queries>
+        <package android:name="com.wave.personal" />
+        <package android:name="com.djamo.app" />
+        <package android:name="ci.moovmoney.mmpayapi" />
+        <package android:name="com.mobiblanc.moov.mymoov_ci" />
+        <package android:name="mtnft.momo.consumer" />
+        <package android:name="com.orange.myorange.oci" />
+    </queries>
+
     <application
         android:name=".ExpenseManagerApplication"
         android:dataExtractionRules="@xml/data_extraction_rules"

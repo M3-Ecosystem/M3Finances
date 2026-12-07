@@ -25,4 +25,7 @@
     <string name="change">Change</string>
     <string name="add_new">Add New</string>
     <string name="no_account_available">No accounts available\\nTap + button to create your first account</string>
+    <string name="amount_hidden">Amounts hidden</string>
+    <string name="show_amounts">Show amounts</string>
+    <string name="hide_amounts">Hide amounts</string>
 </resources>

@@ -7,5 +7,7 @@ data class ExpenseFlowState(
     val income: String = "",
     val expense: String = "",
     val balance: String = "",
-    val trendText: String = "0.00%",
+    val trendText: String = "—",
+    /** -1 = negative, 0 = zero, 1 = positive. */
+    val balanceSign: Int = 0,
 )

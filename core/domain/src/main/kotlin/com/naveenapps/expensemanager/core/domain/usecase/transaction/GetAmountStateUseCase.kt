@@ -37,6 +37,11 @@ class GetAmountStateUseCase(
                     (incomeValue - expenseValue),
                     currency,
                 ).amountString.orEmpty(),
+                balanceSign = when {
+                    incomeValue - expenseValue > 0.009 -> 1
+                    incomeValue - expenseValue < -0.009 -> -1
+                    else -> 0
+                },
             )
         }.flowOn(dispatchers.computation)
     }

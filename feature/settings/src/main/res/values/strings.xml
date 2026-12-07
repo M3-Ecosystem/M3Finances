@@ -11,8 +11,8 @@
     <string name="selected_daily_reminder_time">We will remind you to add your expense at every on time</string>
     <string name="recurring_transactions_settings">Recurring Transactions</string>
     <string name="recurring_transactions_settings_subtitle">Manage bills, subscriptions and other scheduled transactions</string>
-    <string name="debts_settings">Debts</string>
-    <string name="debts_settings_subtitle">Track money you\'ve lent or borrowed</string>
+    <string name="debts_settings">Loans &amp; debts</string>
+    <string name="debts_settings_subtitle">What I\'m owed, what I owe</string>
     <string name="savings_goals_settings">Savings goals</string>
     <string name="savings_goals_settings_subtitle">Track progress toward your savings targets</string>
     <string name="shopping_lists_settings">Shopping lists</string>
@@ -53,6 +53,8 @@
     <string name="work_time_settings_subtitle">Convert a price into the work time needed to afford it</string>
     <string name="currency_converter_settings_tool">Currency Converter</string>
     <string name="currency_converter_settings_tool_subtitle">Convert amounts using live exchange rates</string>
+    <string name="installment_plans_settings">Installment plans</string>
+    <string name="installment_plans_settings_subtitle">List and track purchases paid in several installments</string>
     <string name="calendar_settings">Financial Calendar</string>
     <string name="calendar_settings_subtitle">View daily income, expenses and net balance on a calendar</string>
 
@@ -78,4 +80,70 @@
 
     <string name="app_lock">App Lock</string>
     <string name="app_lock_message">Require biometric or device credentials when opening the app</string>
+    <string name="tools_group_tracking">TRACK &amp; PLAN</string>
+    <string name="tools_group_money">MONEY &amp; GOALS</string>
+    <string name="tools_group_practice">PRACTICAL</string>
+    <string name="tool_new_badge">NEW</string>
+    <string name="tools_search_placeholder">Search tools…</string>
+    <string name="tools_empty">No tool matches your search</string>
+    <string-array name="tool_alias_debts">
+        <item>debt</item>
+        <item>debts</item>
+        <item>loan</item>
+        <item>loans</item>
+        <item>credit</item>
+    </string-array>
+    <string name="pi_spi_aliases">My PI-SPI aliases</string>
+        <string name="pi_spi_aliases_subtitle">Manage and share your PI-SPI payment addresses</string>
+    <string name="pispi_logo_desc">PI-SPI logo</string>
+    <string name="pispi_back">Back</string>
+    <string name="pispi_add">Add an alias</string>
+    <string name="pispi_empty">No alias saved. Add your PI-SPI details to find and share them easily.</string>
+    <string name="pispi_search_aliases">Search your aliases…</string>
+    <string name="pispi_alias_no_result">No alias matches your search.</string>
+    <string name="pispi_edit">Edit</string>
+    <string name="pispi_delete">Delete</string>
+    <string name="pispi_phone_line">Phone: %1$s</string>
+    <string name="pispi_shid_line">PI-SPI alias: %1$s</string>
+    <string name="pispi_copy">Copy alias</string>
+    <string name="pispi_share">Share</string>
+    <string name="pispi_qr">QR</string>
+    <string name="pispi_share_chooser">Share PI-SPI details</string>
+    <string name="pispi_share_message">PI-SPI details\nOperator: %1$s\nPhone: %2$s\nAlias: %3$s</string>
+    <string name="pispi_qr_title">PI-SPI QR</string>
+    <string name="pispi_qr_cd">PI-SPI QR code containing only the SHID</string>
+    <string name="pispi_qr_error">Unable to generate the QR code: check the SHID format.</string>
+    <string name="pispi_qr_hint">This QR code only contains the SHID address, never the phone number.</string>
+    <string name="pispi_close">Close</string>
+    <string name="pispi_delete_title">Delete this alias?</string>
+    <string name="pispi_delete_text">“%1$s” will be removed from your PI-SPI aliases.</string>
+    <string name="pispi_cancel">Cancel</string>
+    <string name="pispi_save">Save</string>
+    <string name="pispi_new_title">New PI-SPI alias</string>
+    <string name="pispi_edit_title">Edit alias</string>
+    <string name="pispi_field_name">Custom name</string>
+    <string name="pispi_field_institution">Institution / operator</string>
+    <string name="pispi_choose_institution">Choose an institution</string>
+    <string name="pispi_field_phone">Linked phone</string>
+    <string name="pispi_field_shid">PI-SPI alias (SHID)</string>
+    <string name="pispi_shid_hint">UUID v4 format · 36 characters</string>
+    <string name="pispi_shid_duplicate">This PI-SPI alias is already saved.</string>
+    <string name="pispi_dir_title">PI-SPI directory</string>
+    <string name="pispi_count_one">1 institution available</string>
+    <string name="pispi_count_many">%1$d institutions available</string>
+    <string name="pispi_search">Search an institution…</string>
+    <string name="pispi_no_result">No institution found.</string>
+    <string name="pispi_section_banks">Banks</string>
+    <string name="pispi_section_mobile">Mobile Money and fintechs</string>
+    <string name="pispi_section_micro">Microfinance and others</string>
+    <string name="pispi_kind_bank">Bank</string>
+    <string name="pispi_kind_mobile">Mobile Money</string>
+    <string name="pispi_kind_micro">Microfinance</string>
+    <string name="pispi_details_title">Alias details</string>
+    <string name="pispi_details_institution">Institution</string>
+    <string name="pispi_details_phone">Linked phone</string>
+    <string name="pispi_details_shid">SHID identifier</string>
+    <string name="pispi_details_created">Date added</string>
+    <string name="pispi_details_qr">Associated PI-SPI QR code</string>
+    <string name="pispi_primary">Primary alias</string>
 </resources>

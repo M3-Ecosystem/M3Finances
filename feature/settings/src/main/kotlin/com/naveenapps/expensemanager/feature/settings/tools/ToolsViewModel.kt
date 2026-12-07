@@ -6,8 +6,10 @@ import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CurrencyExchange
 import androidx.compose.material.icons.outlined.DateRange
+import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.Handshake
 import androidx.compose.material.icons.outlined.Savings
+import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.lifecycle.ViewModel
@@ -35,11 +37,20 @@ class ToolsViewModel(
         getToolUsageUseCase().onEach { usageMap ->
             val allTools = listOf(
                 ToolItemUiModel(
+                    type = ToolType.PI_SPI_ALIASES,
+                    titleRes = R.string.pi_spi_aliases,
+                    subtitleRes = R.string.pi_spi_aliases_subtitle,
+                    icon = Icons.Outlined.QrCode2,
+                    usageCount = usageMap[ToolType.PI_SPI_ALIASES] ?: 0,
+                    group = ToolGroup.MONEY,
+                ),
+                ToolItemUiModel(
                     type = ToolType.RECURRING_TRANSACTIONS,
                     titleRes = R.string.recurring_transactions_settings,
                     subtitleRes = R.string.recurring_transactions_settings_subtitle,
                     icon = Icons.Outlined.Autorenew,
                     usageCount = usageMap[ToolType.RECURRING_TRANSACTIONS] ?: 0,
+                    group = ToolGroup.TRACKING,
                 ),
                 ToolItemUiModel(
                     type = ToolType.DEBTS,
@@ -47,6 +58,8 @@ class ToolsViewModel(
                     subtitleRes = R.string.debts_settings_subtitle,
                     icon = Icons.Outlined.Handshake,
                     usageCount = usageMap[ToolType.DEBTS] ?: 0,
+                    group = ToolGroup.MONEY,
+                    searchAliasRes = R.array.tool_alias_debts,
                 ),
                 ToolItemUiModel(
                     type = ToolType.SAVINGS_GOALS,
@@ -54,6 +67,7 @@ class ToolsViewModel(
                     subtitleRes = R.string.savings_goals_settings_subtitle,
                     icon = Icons.Outlined.Savings,
                     usageCount = usageMap[ToolType.SAVINGS_GOALS] ?: 0,
+                    group = ToolGroup.MONEY,
                 ),
                 ToolItemUiModel(
                     type = ToolType.SHOPPING_LISTS,
@@ -61,6 +75,7 @@ class ToolsViewModel(
                     subtitleRes = R.string.shopping_lists_settings_subtitle,
                     icon = Icons.Outlined.ShoppingCart,
                     usageCount = usageMap[ToolType.SHOPPING_LISTS] ?: 0,
+                    group = ToolGroup.TRACKING,
                 ),
                 ToolItemUiModel(
                     type = ToolType.SCHEDULED_TRANSACTIONS,
@@ -68,6 +83,7 @@ class ToolsViewModel(
                     subtitleRes = R.string.scheduled_transactions_settings_subtitle,
                     icon = Icons.Outlined.DateRange,
                     usageCount = usageMap[ToolType.SCHEDULED_TRANSACTIONS] ?: 0,
+                    group = ToolGroup.TRACKING,
                 ),
                 ToolItemUiModel(
                     type = ToolType.ENVELOPES,
@@ -75,6 +91,7 @@ class ToolsViewModel(
                     subtitleRes = R.string.envelopes_settings_subtitle,
                     icon = Icons.Outlined.AccountBalanceWallet,
                     usageCount = usageMap[ToolType.ENVELOPES] ?: 0,
+                    group = ToolGroup.MONEY,
                 ),
                 ToolItemUiModel(
                     type = ToolType.WORK_TIME,
@@ -82,6 +99,7 @@ class ToolsViewModel(
                     subtitleRes = R.string.work_time_settings_subtitle,
                     icon = Icons.Outlined.Schedule,
                     usageCount = usageMap[ToolType.WORK_TIME] ?: 0,
+                    group = ToolGroup.PRACTICE,
                 ),
                 ToolItemUiModel(
                     type = ToolType.CURRENCY_CONVERTER,
@@ -89,6 +107,16 @@ class ToolsViewModel(
                     subtitleRes = R.string.currency_converter_settings_tool_subtitle,
                     icon = Icons.Outlined.CurrencyExchange,
                     usageCount = usageMap[ToolType.CURRENCY_CONVERTER] ?: 0,
+                    group = ToolGroup.PRACTICE,
+                ),
+                ToolItemUiModel(
+                    type = ToolType.INSTALLMENT_PLANS,
+                    titleRes = R.string.installment_plans_settings,
+                    subtitleRes = R.string.installment_plans_settings_subtitle,
+                    icon = Icons.Outlined.Payments,
+                    usageCount = usageMap[ToolType.INSTALLMENT_PLANS] ?: 0,
+                    group = ToolGroup.MONEY,
+                    isNew = true,
                 ),
                 ToolItemUiModel(
                     type = ToolType.CALENDAR,
@@ -96,6 +124,7 @@ class ToolsViewModel(
                     subtitleRes = R.string.calendar_settings_subtitle,
                     icon = Icons.Outlined.CalendarMonth,
                     usageCount = usageMap[ToolType.CALENDAR] ?: 0,
+                    group = ToolGroup.TRACKING,
                 ),
             )
             val sorted = allTools.sortedByDescending { it.usageCount }
@@ -122,6 +151,8 @@ class ToolsViewModel(
             ToolType.WORK_TIME -> appComposeNavigator.navigate(ExpenseManagerScreens.WorkTimeCalculator)
             ToolType.CURRENCY_CONVERTER -> appComposeNavigator.navigate(ExpenseManagerScreens.CurrencyConverter)
             ToolType.CALENDAR -> appComposeNavigator.navigate(ExpenseManagerScreens.Calendar)
+            ToolType.PI_SPI_ALIASES -> appComposeNavigator.navigate(ExpenseManagerScreens.PiSpiAliases)
+            ToolType.INSTALLMENT_PLANS -> appComposeNavigator.navigate(ExpenseManagerScreens.InstallmentPlanList)
         }
     }
 }

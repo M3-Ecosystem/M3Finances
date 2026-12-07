@@ -7,12 +7,15 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,6 +28,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -41,6 +45,7 @@ fun ClickableTextField(
     modifier: Modifier = Modifier,
     leadingIcon: ImageVector? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions(),
+    colors: TextFieldColors? = null,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed: Boolean by interactionSource.collectIsPressedAsState()
@@ -82,17 +87,23 @@ fun ClickableTextField(
                 Icon(
                     imageVector = leadingIcon,
                     contentDescription = "",
+                    modifier = Modifier.size(18.dp),
                 )
             }
         } else {
             null
         },
         label = {
-            Text(text = stringResource(id = label))
+            Text(
+                text = stringResource(id = label),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         },
         onValueChange = {},
         keyboardOptions = keyboardOptions,
-        shape = RoundedCornerShape(8.dp)
+        shape = RoundedCornerShape(8.dp),
+        colors = colors ?: OutlinedTextFieldDefaults.colors(),
     )
 }
 
@@ -138,6 +149,7 @@ fun DecimalTextField(
     errorMessage: String = "",
     keyboardOptions: KeyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
     trailingIcon: @Composable (() -> Unit)? = null,
+    textStyle: TextStyle? = null,
 ) {
     AutoSelectTextField(
         text = value,
@@ -156,7 +168,8 @@ fun DecimalTextField(
         keyboardOptions = keyboardOptions.copy(
             keyboardType = KeyboardType.Decimal,
         ),
-        trailingIcon = trailingIcon
+        trailingIcon = trailingIcon,
+        textStyle = textStyle,
     )
 }
 

@@ -71,6 +71,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.naveenapps.expensemanager.core.designsystem.motion.MotionTransitions
 import com.naveenapps.expensemanager.core.designsystem.utils.BackHandler
 import com.naveenapps.expensemanager.core.navigation.ExpenseManagerScreens
 import com.naveenapps.expensemanager.core.repository.ActivityComponentProvider
@@ -100,6 +101,8 @@ import com.naveenapps.expensemanager.feature.currencyconverter.settings.Currency
 import com.naveenapps.expensemanager.feature.calendar.CalendarScreen
 import com.naveenapps.expensemanager.feature.worktime.calculator.WorkTimeCalculatorScreen
 import com.naveenapps.expensemanager.feature.worktime.settings.WorkTimeSettingsScreen
+import com.naveenapps.expensemanager.feature.installmentplan.create.InstallmentPlanCreateScreen
+import com.naveenapps.expensemanager.feature.installmentplan.list.InstallmentPlanListScreen
 import com.naveenapps.expensemanager.feature.savingsgoal.create.SavingsGoalCreateScreen
 import com.naveenapps.expensemanager.feature.savingsgoal.list.SavingsGoalListScreen
 import com.naveenapps.expensemanager.feature.shoppinglist.create.ShoppingListCreateScreen
@@ -108,6 +111,7 @@ import com.naveenapps.expensemanager.feature.shoppinglist.list.ShoppingListListS
 import com.naveenapps.expensemanager.feature.settings.CloudSyncConflictDialog
 import com.naveenapps.expensemanager.feature.settings.SettingsScreen
 import com.naveenapps.expensemanager.feature.settings.advanced.AdvancedSettingsScreen
+import com.naveenapps.expensemanager.feature.settings.pispi.PiSpiAliasesScreen
 import com.naveenapps.expensemanager.feature.transaction.create.TransactionCreateScreen
 import com.naveenapps.expensemanager.feature.transaction.list.TransactionListScreen
 import com.naveenapps.expensemanager.feature.transaction.search.TransactionSearchScreen
@@ -122,6 +126,13 @@ fun HomePageNavHostContainer(
     NavHost(
         navController = navHostController,
         startDestination = landingScreen,
+        // Without these, every navigation used NavHost's default: a 700 ms cross-fade with no
+        // direction, which reads as "slow" rather than "animated". The four specs live in
+        // core/designsystem/motion/MotionTokens.kt so every screen shares the same movement.
+        enterTransition = { MotionTransitions.screenEnter },
+        exitTransition = { MotionTransitions.screenExit },
+        popEnterTransition = { MotionTransitions.screenPopEnter },
+        popExitTransition = { MotionTransitions.screenPopExit },
     ) {
         this.expenseManagerNavigation(backupRepository)
     }
@@ -201,6 +212,9 @@ fun NavGraphBuilder.expenseManagerNavigation(
     composable<ExpenseManagerScreens.ToolsScreen> {
         com.naveenapps.expensemanager.feature.settings.tools.ToolsScreen()
     }
+    composable<ExpenseManagerScreens.PiSpiAliases> {
+        PiSpiAliasesScreen()
+    }
     composable<ExpenseManagerScreens.AccountReOrderScreen> {
         AccountReOrderScreen()
     }
@@ -221,6 +235,12 @@ fun NavGraphBuilder.expenseManagerNavigation(
     }
     composable<ExpenseManagerScreens.SavingsGoalCreate> {
         SavingsGoalCreateScreen()
+    }
+    composable<ExpenseManagerScreens.InstallmentPlanList> {
+        InstallmentPlanListScreen()
+    }
+    composable<ExpenseManagerScreens.InstallmentPlanCreate> {
+        InstallmentPlanCreateScreen()
     }
     composable<ExpenseManagerScreens.EnvelopeList> {
         EnvelopeListScreen()
@@ -406,6 +426,13 @@ fun HomeScreen(
                 )
             }
 
+            // 3 = all four pages stay composed. That is expensive on the very first frame (each
+            // page owns a ViewModel, its own Room subscriptions and charts), but it is what makes
+            // the tab swipe feel right: with 1, the pager had to compose a heavy screen *during*
+            // the gesture and the swipe became visibly worse on device. Tried and reverted — see
+            // A1 in docs/analyse-fluidite-et-animations.md. Revisit only once the pages themselves
+            // are cheap to compose (A2/A3/A5), and validate with FrameTimingMetric rather than by
+            // reasoning.
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.weight(1f),

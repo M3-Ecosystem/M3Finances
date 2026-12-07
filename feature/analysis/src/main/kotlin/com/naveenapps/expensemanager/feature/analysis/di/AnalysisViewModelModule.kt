@@ -12,8 +12,8 @@ val AnalysisViewModelModule = module {
             getAverageDataUseCase = get(),
             getAmountStateUseCase = get(),
             getDateRangeUseCase = get(),
+            getTransactionWithFilterUseCase = get(),
             settingsRepository = get(),
-            getNetWorthChartDataUseCase = get(),
             geminiRepository = get()
         )
     }

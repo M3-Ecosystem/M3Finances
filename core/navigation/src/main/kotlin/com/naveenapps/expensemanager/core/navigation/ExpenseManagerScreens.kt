@@ -55,6 +55,9 @@ sealed class ExpenseManagerScreens {
     data object ToolsScreen : ExpenseManagerScreens()
 
     @Serializable
+    data object PiSpiAliases : ExpenseManagerScreens()
+
+    @Serializable
     data class AccountCreate(val id: String?) : ExpenseManagerScreens()
 
     @Serializable
@@ -89,6 +92,12 @@ sealed class ExpenseManagerScreens {
 
     @Serializable
     data class SavingsGoalCreate(val id: String?) : ExpenseManagerScreens()
+
+    @Serializable
+    data object InstallmentPlanList : ExpenseManagerScreens()
+
+    @Serializable
+    data class InstallmentPlanCreate(val id: String?) : ExpenseManagerScreens()
 
     @Serializable
     data object ShoppingListList : ExpenseManagerScreens()

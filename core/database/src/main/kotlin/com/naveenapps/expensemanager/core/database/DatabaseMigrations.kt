@@ -380,3 +380,81 @@ internal val MIGRATION_20_21 = object : Migration(20, 21) {
         )
     }
 }
+
+
+/**
+ * Creates the `installment_plan` table: metadata for installment purchases ("Paiements
+ * échelonnés"). The actual money movement happens through `AccountType.INSTALLMENT` hidden
+ * counterparty accounts created per plan — only the metadata row lives here.
+ *
+ * Column affinities must match the exported schema exactly, otherwise Room's own validation
+ * rejects the migration. No enum is persisted in this table, so no ordinal caveats.
+ */
+internal val MIGRATION_21_22 = object : Migration(21, 22) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `installment_plan` (" +
+                "`id` TEXT NOT NULL, " +
+                "`account_id` TEXT NOT NULL, " +
+                "`name` TEXT NOT NULL, " +
+                "`target_amount` REAL NOT NULL, " +
+                "`deadline` INTEGER, " +
+                "`notes` TEXT NOT NULL, " +
+                "`is_completed` INTEGER NOT NULL DEFAULT 0, " +
+                "`created_on` INTEGER NOT NULL, " +
+                "`updated_on` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`id`), " +
+                "FOREIGN KEY(`account_id`) REFERENCES `account`(`id`) " +
+                "ON UPDATE NO ACTION ON DELETE CASCADE)"
+        )
+    }
+}
+
+
+/** Adds the PI-SPI alias directory after installment plans (schema 22). */
+internal val MIGRATION_22_23 = object : Migration(22, 23) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `pi_spi_alias` (" +
+                "`id` TEXT NOT NULL, " +
+                "`display_name` TEXT NOT NULL, " +
+                "`institution_id` TEXT NOT NULL, " +
+                "`institution_name` TEXT NOT NULL, " +
+                "`institution_category` TEXT NOT NULL, " +
+                "`phone` TEXT NOT NULL, " +
+                "`shid` TEXT NOT NULL, " +
+                "`created_at` INTEGER NOT NULL, " +
+                "`updated_at` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`id`))"
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_pi_spi_alias_institution_id` " +
+                "ON `pi_spi_alias` (`institution_id`)"
+        )
+    }
+}
+
+
+/** Adds a persisted primary-alias flag without changing existing alias records. */
+internal val MIGRATION_23_24 = object : Migration(23, 24) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `pi_spi_alias` ADD COLUMN `is_primary` INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
+
+/** Adds a stable manual display order for PI-SPI aliases. */
+internal val MIGRATION_24_25 = object : Migration(24, 25) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `pi_spi_alias` ADD COLUMN `sort_order` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL(
+            "UPDATE `pi_spi_alias` SET `sort_order` = (" +
+                "SELECT COUNT(*) FROM `pi_spi_alias` AS other " +
+                "WHERE other.`is_primary` = `pi_spi_alias`.`is_primary` " +
+                "AND (other.`display_name` COLLATE NOCASE < `pi_spi_alias`.`display_name` COLLATE NOCASE " +
+                "OR (other.`display_name` COLLATE NOCASE = `pi_spi_alias`.`display_name` COLLATE NOCASE " +
+                "AND other.`id` < `pi_spi_alias`.`id`))" +
+                ")"
+        )
+    }
+}

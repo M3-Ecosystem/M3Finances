@@ -10,13 +10,16 @@ import com.naveenapps.expensemanager.core.database.dao.CategoryDao
 import com.naveenapps.expensemanager.core.database.dao.DebtDao
 import com.naveenapps.expensemanager.core.database.dao.DebtReminderDao
 import com.naveenapps.expensemanager.core.database.dao.PendingTransactionDao
+import com.naveenapps.expensemanager.core.database.dao.PiSpiAliasDao
 import com.naveenapps.expensemanager.core.database.dao.RecurringTransactionDao
+import com.naveenapps.expensemanager.core.database.dao.InstallmentPlanDao
 import com.naveenapps.expensemanager.core.database.dao.SavingsGoalDao
 import com.naveenapps.expensemanager.core.database.dao.ShoppingListDao
 import com.naveenapps.expensemanager.core.database.dao.ShoppingListItemDao
 import com.naveenapps.expensemanager.core.database.dao.TransactionDao
 import com.naveenapps.expensemanager.core.datastore.CloudSyncDataStore
 import com.naveenapps.expensemanager.core.database.entity.BudgetEntity
+import com.naveenapps.expensemanager.core.database.entity.PiSpiAliasEntity
 import com.naveenapps.expensemanager.core.model.CloudSyncOutcome
 import com.naveenapps.expensemanager.core.model.CloudSyncResolution
 import com.naveenapps.expensemanager.core.model.Resource
@@ -67,11 +70,13 @@ class CloudBackupRepositoryImpl(
     private val debtDao: DebtDao,
     private val debtReminderDao: DebtReminderDao,
     private val savingsGoalDao: SavingsGoalDao,
+    private val installmentPlanDao: InstallmentPlanDao,
     private val recurringTransactionDao: RecurringTransactionDao,
     private val cloudBackupScheduler: CloudBackupScheduler,
     private val shoppingListDao: ShoppingListDao,
     private val shoppingListItemDao: ShoppingListItemDao,
     private val pendingTransactionDao: PendingTransactionDao,
+    private val piSpiAliasDao: PiSpiAliasDao,
     private val cloudSyncDataStore: CloudSyncDataStore,
     private val cloudAppSettingsSync: CloudAppSettingsSync,
 ) : CloudBackupRepository {
@@ -153,7 +158,8 @@ class CloudBackupRepositoryImpl(
         if (cloudSyncDataStore.getLastLocalSyncedAt() != 0L) return false
         return accountDao.getAllAccountEntities().isNotEmpty() ||
             transactionDao.getAllTransactionEntities().isNotEmpty() ||
-            shoppingListDao.getAllEntities().isNotEmpty()
+            shoppingListDao.getAllEntities().isNotEmpty() ||
+            piSpiAliasDao.getAll().isNotEmpty()
     }
 
     private suspend fun cloudLastSyncedAtMillis(): Long {
@@ -242,6 +248,12 @@ class CloudBackupRepositoryImpl(
                 toMap = { it.toFirestoreMap() },
             )
             syncCollection(
+                collectionRef = userRoot.collection(INSTALLMENT_PLANS),
+                localRows = installmentPlanDao.getAllInstallmentPlanEntities(),
+                idOf = { it.id },
+                toMap = { it.toFirestoreMap() },
+            )
+            syncCollection(
                 collectionRef = userRoot.collection(RECURRING_TRANSACTIONS),
                 localRows = recurringTransactionDao.getAllRecurringTransactionEntities(),
                 idOf = { it.id },
@@ -262,6 +274,12 @@ class CloudBackupRepositoryImpl(
             syncCollection(
                 collectionRef = userRoot.collection(PENDING_TRANSACTIONS),
                 localRows = pendingTransactionDao.getAllPendingTransactionEntities(),
+                idOf = { it.id },
+                toMap = { it.toFirestoreMap() },
+            )
+            syncCollection(
+                collectionRef = userRoot.collection(PI_SPI_ALIASES),
+                localRows = piSpiAliasDao.getAll(),
                 idOf = { it.id },
                 toMap = { it.toFirestoreMap() },
             )
@@ -378,6 +396,9 @@ class CloudBackupRepositoryImpl(
         val savingsGoals = root.collection(SAVINGS_GOALS).get().await().documents.map { doc ->
             savingsGoalEntityFromFirestoreMap(doc.id, doc.data.orEmpty())
         }
+        val installmentPlans = root.collection(INSTALLMENT_PLANS).get().await().documents.map { doc ->
+            installmentPlanEntityFromFirestoreMap(doc.id, doc.data.orEmpty())
+        }
         val recurringTransactions = root.collection(RECURRING_TRANSACTIONS).get().await().documents.map { doc ->
             recurringTransactionEntityFromFirestoreMap(doc.id, doc.data.orEmpty())
         }
@@ -390,6 +411,9 @@ class CloudBackupRepositoryImpl(
         val pendingTransactions = root.collection(PENDING_TRANSACTIONS).get().await().documents.map { doc ->
             pendingTransactionEntityFromFirestoreMap(doc.id, doc.data.orEmpty())
         }
+        val piSpiAliases = root.collection(PI_SPI_ALIASES).get().await().documents.map { doc ->
+            piSpiAliasEntityFromFirestoreMap(doc.id, doc.data.orEmpty())
+        }
         val appSettings = root.collection(SETTINGS).document(APP_SETTINGS).get().await()
 
         database.withTransaction {
@@ -401,10 +425,12 @@ class CloudBackupRepositoryImpl(
             budgetDao.deleteAllBudgets()
             debtDao.deleteAll()
             savingsGoalDao.deleteAll()
+            installmentPlanDao.deleteAll()
             recurringTransactionDao.deleteAll()
             shoppingListItemDao.deleteAll()
             shoppingListDao.deleteAll()
             pendingTransactionDao.deleteAll()
+            piSpiAliasDao.deleteAll()
             categoryDao.deleteAll()
             accountDao.deleteAll()
 
@@ -418,10 +444,12 @@ class CloudBackupRepositoryImpl(
             debts.forEach { debtDao.insert(it) }
             debtReminders.forEach { debtReminderDao.insert(it) }
             savingsGoals.forEach { savingsGoalDao.insert(it) }
+            installmentPlans.forEach { installmentPlanDao.insert(it) }
             recurringTransactions.forEach { recurringTransactionDao.insert(it) }
             shoppingLists.forEach { shoppingListDao.insert(it) }
             shoppingListItems.forEach { shoppingListItemDao.insert(it) }
             pendingTransactions.forEach { pendingTransactionDao.insert(it) }
+            piSpiAliases.forEach { piSpiAliasDao.upsert(it) }
         }
 
         if (appSettings.exists()) {
@@ -452,6 +480,10 @@ class CloudBackupRepositoryImpl(
             copyCollection(userRoot.collection(DEBT_REMINDERS), snapshotRoot.collection(DEBT_REMINDERS))
             copyCollection(userRoot.collection(SAVINGS_GOALS), snapshotRoot.collection(SAVINGS_GOALS))
             copyCollection(
+                userRoot.collection(INSTALLMENT_PLANS),
+                snapshotRoot.collection(INSTALLMENT_PLANS),
+            )
+            copyCollection(
                 userRoot.collection(RECURRING_TRANSACTIONS),
                 snapshotRoot.collection(RECURRING_TRANSACTIONS),
             )
@@ -464,6 +496,7 @@ class CloudBackupRepositoryImpl(
                 userRoot.collection(PENDING_TRANSACTIONS),
                 snapshotRoot.collection(PENDING_TRANSACTIONS),
             )
+            copyCollection(userRoot.collection(PI_SPI_ALIASES), snapshotRoot.collection(PI_SPI_ALIASES))
             copyCollection(
                 userRoot.collection(SETTINGS),
                 snapshotRoot.collection(SETTINGS),
@@ -534,8 +567,8 @@ class CloudBackupRepositoryImpl(
     private suspend fun deleteSnapshot(snapshotRef: com.google.firebase.firestore.DocumentReference) {
         val subcollections = listOf(
             ACCOUNTS, CATEGORIES, TRANSACTIONS, TRANSACTION_SPLIT_ITEMS, BUDGETS,
-            DEBTS, DEBT_REMINDERS, SAVINGS_GOALS, RECURRING_TRANSACTIONS,
-            SHOPPING_LISTS, SHOPPING_LIST_ITEMS, PENDING_TRANSACTIONS, SETTINGS, META,
+            DEBTS, DEBT_REMINDERS, SAVINGS_GOALS, INSTALLMENT_PLANS, RECURRING_TRANSACTIONS,
+            SHOPPING_LISTS, SHOPPING_LIST_ITEMS, PENDING_TRANSACTIONS, PI_SPI_ALIASES, SETTINGS, META,
         )
         subcollections.forEach { name ->
             snapshotRef.collection(name).get().await().documents.chunked(400).forEach { chunk ->
@@ -571,10 +604,12 @@ class CloudBackupRepositoryImpl(
         private const val DEBTS = "debts"
         private const val DEBT_REMINDERS = "debt_reminders"
         private const val SAVINGS_GOALS = "savings_goals"
+        private const val INSTALLMENT_PLANS = "installment_plans"
         private const val RECURRING_TRANSACTIONS = "recurring_transactions"
         private const val SHOPPING_LISTS = "shopping_lists"
         private const val SHOPPING_LIST_ITEMS = "shopping_list_items"
         private const val PENDING_TRANSACTIONS = "pending_transactions"
+        private const val PI_SPI_ALIASES = "pi_spi_aliases"
         private const val SETTINGS = "settings"
         private const val APP_SETTINGS = "app"
         private const val META = "meta"

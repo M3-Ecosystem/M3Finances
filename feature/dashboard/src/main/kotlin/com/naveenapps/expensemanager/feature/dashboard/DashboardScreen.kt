@@ -1,6 +1,7 @@
 package com.naveenapps.expensemanager.feature.dashboard
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -270,6 +272,28 @@ private fun DashboardScreenContent(
                     .padding(end = 6.dp),
             )
         }
+        item("pi_spi_shortcut") {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onAction(DashboardAction.OpenPiSpiAliases) }
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(9.dp),
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.pi_spi_logo),
+                    contentDescription = "PI-SPI",
+                    modifier = Modifier.size(22.dp),
+                )
+                Text(
+                    text = "PI-SPI",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
+        }
         item("budget_weather") {
             BudgetWeatherCard(
                 budgets = state.budgets,
@@ -283,6 +307,8 @@ private fun DashboardScreenContent(
                 transactionPeriod = state.transactionPeriod,
                 expenseFlowState = state.expenseFlowState,
                 isCompact = state.isCompactSummary,
+                amountsHidden = state.amountsHidden,
+                onToggleAmountsVisibility = { onAction(DashboardAction.ToggleAmountsVisibility) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 16.dp, end = 16.dp, top = 16.dp),
@@ -356,6 +382,8 @@ private fun DashboardScreenContent(
                                 availableCreditLimit = it.availableCreditLimit?.amountString
                                     ?: "",
                                 amountTextColor = colorResource(id = it.amountTextColor),
+                                isMuted = kotlin.math.abs(it.amount.amount) < 0.005,
+                                amountsHidden = state.amountsHidden,
                                 onItemClick = {
                                     onAction.invoke(DashboardAction.OpenAccountEdit(it))
                                 }
@@ -430,7 +458,7 @@ private fun DashboardScreenContent(
                             .padding(horizontal = 16.dp),
                         border = BorderStroke(
                             width = 1.dp,
-                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.65f),
                         ),
                         onClick = { onAction.invoke(DashboardAction.OpenBudgetCreate) },
                     ) {
@@ -466,11 +494,26 @@ private fun DashboardScreenContent(
                                     ),
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
+                                val topSpendingCategory = state.categoryTransactionState
+                                    .categoryTransactions
+                                    .firstOrNull()
+                                    ?.category
+                                    ?.let {
+                                        it.titleResId?.let { resId -> stringResource(resId) }
+                                            ?: it.name
+                                    }
                                 Text(
-                                    text = stringResource(id = R.string.tap_to_set_spending_limit),
+                                    text = if (topSpendingCategory != null) {
+                                        stringResource(
+                                            id = R.string.tap_to_set_spending_limit_for_category,
+                                            topSpendingCategory,
+                                        )
+                                    } else {
+                                        stringResource(id = R.string.tap_to_set_spending_limit)
+                                    },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        .copy(alpha = 0.7f),
+                                        .copy(alpha = 0.85f),
                                 )
                             }
                         }
@@ -523,6 +566,7 @@ private fun DashboardScreenContent(
                         date = transaction.date,
                         notes = transaction.notes,
                         transactionType = transaction.transactionType,
+                        showDate = false,
                         fromAccountName = transaction.fromAccountName,
                         fromAccountIcon = transaction.fromAccountIcon.name,
                         fromAccountColor = transaction.fromAccountIcon.backgroundColor,
@@ -553,6 +597,8 @@ fun IncomeExpenseBalanceView(
     transactionPeriod: String,
     modifier: Modifier = Modifier,
     isCompact: Boolean = false,
+    amountsHidden: Boolean = false,
+    onToggleAmountsVisibility: (() -> Unit)? = null,
 ) {
     if (isCompact) {
         AmountInfoWidgetCompact(
@@ -561,6 +607,8 @@ fun IncomeExpenseBalanceView(
             incomeAmount = expenseFlowState.income,
             balanceAmount = expenseFlowState.balance,
             transactionPeriod = transactionPeriod,
+            amountsHidden = amountsHidden,
+            onToggleAmountsVisibility = onToggleAmountsVisibility,
         )
     } else {
         AmountInfoWidget(
@@ -570,6 +618,8 @@ fun IncomeExpenseBalanceView(
             balanceAmount = expenseFlowState.balance,
             transactionPeriod = transactionPeriod,
             trendText = expenseFlowState.trendText,
+            amountsHidden = amountsHidden,
+            onToggleAmountsVisibility = onToggleAmountsVisibility,
         )
     }
 }
