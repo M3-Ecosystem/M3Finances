@@ -62,10 +62,24 @@ internal object InstallmentPaymentAdvisor {
             advice(weekly, remaining, days.toDouble() / DAYS_IN_WEEK, AdviceExplanation.REQUIRED_FOR_DEADLINE, today)
         }
 
-        val accelerated = daysToDeadline?.let { days ->
-            val acceleratedDays = if (days > EARLY_FINISH_DAYS) days - EARLY_FINISH_DAYS else days
-            val weekly = remaining / acceleratedDays * DAYS_IN_WEEK
-            advice(weekly, remaining, acceleratedDays.toDouble() / DAYS_IN_WEEK, AdviceExplanation.ACCELERATED_TARGET, today)
+        val accelerated = if (daysToDeadline != null) {
+            val acceleratedWeekly = if (daysToDeadline > EARLY_FINISH_DAYS) {
+                remaining / (daysToDeadline - EARLY_FINISH_DAYS) * DAYS_IN_WEEK
+            } else {
+                // When a one-month head start is impossible, recommend a measurable
+                // 25% increase over the deadline pace rather than an impossible target.
+                (remaining / daysToDeadline * DAYS_IN_WEEK) * 1.25
+            }
+            val acceleratedWeeks = remaining / acceleratedWeekly
+            advice(
+                acceleratedWeekly,
+                remaining,
+                acceleratedWeeks,
+                AdviceExplanation.ACCELERATED_TARGET,
+                today,
+            )
+        } else {
+            null
         }
 
         return InstallmentAdviceSet(usual, deadlineAdvice, accelerated)
