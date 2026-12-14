@@ -32,4 +32,15 @@
     <string name="payment_history">Payment history</string>
     <string name="no_payments_yet">No payment recorded yet</string>
     <string name="refund_badge">Refund</string>
+    <string name="payment_advice">Payment forecast</string>
+    <string name="usual_pace">Usual pace</string>
+    <string name="deadline_pace">To meet your deadline</string>
+    <string name="accelerated_pace">Accelerated</string>
+    <string name="weekly_suggestion">%1$s / week</string>
+    <string name="estimated_completion">Estimated completion: %1$s</string>
+    <string name="advice_no_history">Record a few payments to get a forecast based on your habits.</string>
+    <string name="advice_history_limited">Early estimate: more payment history will improve its accuracy.</string>
+    <string name="advice_history_based">Calculated from your recent payment history.</string>
+    <string name="advice_deadline_based">Suggested weekly amount to reach the real deadline.</string>
+    <string name="advice_accelerated_based">Suggested weekly amount to finish about one month earlier.</string>
 </resources>
