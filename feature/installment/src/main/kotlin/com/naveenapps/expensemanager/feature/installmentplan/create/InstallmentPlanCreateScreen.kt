@@ -263,6 +263,7 @@ private fun PaymentAdviceSection(advice: InstallmentAdviceUiModel?, deadline: Da
                         PaymentAdviceRow(
                             title = stringResource(R.string.deadline_pace),
                             option = it,
+                            deadline = deadline,
                             explanation = stringResource(R.string.advice_deadline_based),
                         )
                     }
@@ -270,6 +271,7 @@ private fun PaymentAdviceSection(advice: InstallmentAdviceUiModel?, deadline: Da
                         PaymentAdviceRow(
                             title = stringResource(R.string.accelerated_pace),
                             option = it,
+                            deadline = deadline,
                             explanation = stringResource(R.string.advice_accelerated_based),
                         )
                     }
