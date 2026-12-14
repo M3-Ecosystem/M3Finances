@@ -22,7 +22,7 @@ internal data class InstallmentAdviceSet(
     val accelerated: InstallmentAdvice?,
 )
 
-internal enum class AdviceExplanation {
+enum class AdviceExplanation {
     BASED_ON_HISTORY,
     LIMITED_HISTORY,
     REQUIRED_FOR_DEADLINE,
