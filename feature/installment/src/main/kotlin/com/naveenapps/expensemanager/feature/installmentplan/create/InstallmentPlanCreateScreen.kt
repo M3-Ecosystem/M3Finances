@@ -231,7 +231,7 @@ private fun PaymentSheetView(
 
 
 @Composable
-private fun PaymentAdviceSection(advice: InstallmentAdviceUiModel?) {
+private fun PaymentAdviceSection(advice: InstallmentAdviceUiModel?, deadline: Date?) {
     SettingsSection(title = stringResource(R.string.payment_advice)) {
         AppCardView {
             Column(
@@ -249,6 +249,7 @@ private fun PaymentAdviceSection(advice: InstallmentAdviceUiModel?) {
                         PaymentAdviceRow(
                             title = stringResource(R.string.usual_pace),
                             option = it,
+                            deadline = deadline,
                             explanation = stringResource(
                                 if (it.explanation == AdviceExplanation.LIMITED_HISTORY) {
                                     R.string.advice_history_limited
@@ -282,6 +283,7 @@ private fun PaymentAdviceSection(advice: InstallmentAdviceUiModel?) {
 private fun PaymentAdviceRow(
     title: String,
     option: InstallmentAdviceOption,
+    deadline: Date?,
     explanation: String,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -300,6 +302,23 @@ private fun PaymentAdviceRow(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        deadline?.let {
+            Text(
+                stringResource(
+                    if (!option.estimatedCompletionDate.after(it)) {
+                        R.string.forecast_before_deadline
+                    } else {
+                        R.string.forecast_after_deadline
+                    },
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (option.estimatedCompletionDate.after(it)) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.primary
+                },
+            )
+        }
     }
 }
 
@@ -421,7 +440,7 @@ private fun InstallmentPlanCreateBody(
         }
 
         if (state.isEditing && !state.isCompleted && state.progress < 1f) {
-            PaymentAdviceSection(state.paymentAdvice)
+            PaymentAdviceSection(state.paymentAdvice, state.deadline)
         }
 
         SettingsSection(
