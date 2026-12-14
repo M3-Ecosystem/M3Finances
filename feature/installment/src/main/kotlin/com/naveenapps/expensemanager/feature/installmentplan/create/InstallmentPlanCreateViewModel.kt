@@ -155,7 +155,36 @@ class InstallmentPlanCreateViewModel(
 
     private suspend fun refreshPayments(accountId: String) {
         val payments = getInstallmentPlanPaymentsUseCase.invoke(accountId)
-        _state.update { it.copy(payments = payments) }
+        val plan = editingPlan ?: return
+        val advice = InstallmentPaymentAdvisor.calculate(
+            targetAmount = plan.targetAmount,
+            netPaidAmount = plan.account.amount,
+            deadline = plan.deadline,
+            history = payments.map {
+                InstallmentPaymentSample(
+                    amount = it.amount.amount,
+                    date = it.date,
+                    isRefund = it.isRefund,
+                )
+            },
+        )
+        fun option(value: InstallmentAdvice?): InstallmentAdviceOption? = value?.let {
+            InstallmentAdviceOption(
+                weeklyAmount = getFormattedAmountUseCase.invoke(it.weeklyAmount, _state.value.currency),
+                estimatedCompletionDate = it.estimatedCompletionDate,
+                explanation = it.explanation,
+            )
+        }
+        _state.update {
+            it.copy(
+                payments = payments,
+                paymentAdvice = InstallmentAdviceUiModel(
+                    usual = option(advice.usual),
+                    deadline = option(advice.deadline),
+                    accelerated = option(advice.accelerated),
+                ),
+            )
+        }
     }
 
     private fun save() {
