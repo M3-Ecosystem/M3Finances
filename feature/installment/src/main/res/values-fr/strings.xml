@@ -32,4 +32,18 @@
     <string name="payment_history">Historique des versements</string>
     <string name="no_payments_yet">Aucun versement enregistré pour l\'instant</string>
     <string name="refund_badge">Remboursement</string>
+
+    <string name="payment_advice">Prévision des paiements</string>
+    <string name="usual_pace">Rythme habituel</string>
+    <string name="deadline_pace">Pour respecter votre date limite</string>
+    <string name="accelerated_pace">Rythme accéléré</string>
+    <string name="weekly_suggestion">%1$s / semaine</string>
+    <string name="estimated_completion">Fin estimée : %1$s</string>
+    <string name="advice_no_history">Enregistrez quelques versements pour obtenir une prévision basée sur vos habitudes.</string>
+    <string name="advice_history_limited">Première estimation : davantage d’historique de versements permettra d’améliorer sa précision.</string>
+    <string name="advice_history_based">Calculé à partir de votre historique récent de versements.</string>
+    <string name="advice_deadline_based">Montant hebdomadaire conseillé pour atteindre votre date limite réelle.</string>
+    <string name="advice_accelerated_based">Montant hebdomadaire conseillé pour terminer environ un mois plus tôt, lorsque c’est possible.</string>
+    <string name="forecast_before_deadline">Cette estimation prévoit une fin avant votre date limite réelle.</string>
+    <string name="forecast_after_deadline">Cette estimation prévoit une fin après votre date limite réelle.</string>
 </resources>
