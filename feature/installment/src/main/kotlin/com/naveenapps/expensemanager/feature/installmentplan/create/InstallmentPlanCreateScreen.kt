@@ -229,6 +229,101 @@ private fun PaymentSheetView(
     }
 }
 
+
+@Composable
+private fun PaymentAdviceSection(advice: InstallmentAdviceUiModel?, deadline: Date?) {
+    SettingsSection(title = stringResource(R.string.payment_advice)) {
+        AppCardView {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                if (advice == null || (advice.usual == null && advice.deadline == null && advice.accelerated == null)) {
+                    Text(
+                        text = stringResource(R.string.advice_no_history),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    advice.usual?.let {
+                        PaymentAdviceRow(
+                            title = stringResource(R.string.usual_pace),
+                            option = it,
+                            deadline = deadline,
+                            explanation = stringResource(
+                                if (it.explanation == AdviceExplanation.LIMITED_HISTORY) {
+                                    R.string.advice_history_limited
+                                } else {
+                                    R.string.advice_history_based
+                                },
+                            ),
+                        )
+                    }
+                    advice.deadline?.let {
+                        PaymentAdviceRow(
+                            title = stringResource(R.string.deadline_pace),
+                            option = it,
+                            deadline = deadline,
+                            explanation = stringResource(R.string.advice_deadline_based),
+                        )
+                    }
+                    advice.accelerated?.let {
+                        PaymentAdviceRow(
+                            title = stringResource(R.string.accelerated_pace),
+                            option = it,
+                            deadline = deadline,
+                            explanation = stringResource(R.string.advice_accelerated_based),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PaymentAdviceRow(
+    title: String,
+    option: InstallmentAdviceOption,
+    deadline: Date?,
+    explanation: String,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        Text(
+            stringResource(R.string.weekly_suggestion, option.weeklyAmount.amountString.orEmpty()),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
+        )
+        Text(
+            stringResource(R.string.estimated_completion, option.estimatedCompletionDate.toCompleteDateWithDate()),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+            explanation,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        deadline?.let {
+            Text(
+                stringResource(
+                    if (!option.estimatedCompletionDate.after(it)) {
+                        R.string.forecast_before_deadline
+                    } else {
+                        R.string.forecast_after_deadline
+                    },
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (option.estimatedCompletionDate.after(it)) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.primary
+                },
+            )
+        }
+    }
+}
+
 private fun daysBetween(from: Date, to: Date): Long =
     TimeUnit.MILLISECONDS.toDays(abs(to.time - from.time))
 
@@ -344,6 +439,10 @@ private fun InstallmentPlanCreateBody(
                     }
                 }
             }
+        }
+
+        if (state.isEditing && !state.isCompleted && state.progress < 1f) {
+            PaymentAdviceSection(state.paymentAdvice, state.deadline)
         }
 
         SettingsSection(

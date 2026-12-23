@@ -27,6 +27,7 @@ data class InstallmentPlanCreateState(
     val remainingAmount: Amount?,
     val progress: Float,
     val payments: List<InstallmentPaymentUiModel>,
+    val paymentAdvice: InstallmentAdviceUiModel? = null,
     val showDeleteButton: Boolean,
     val showDeleteDialog: Boolean,
     val showDeadlineSelection: Boolean,
@@ -38,4 +39,19 @@ data class InstallmentPlanCreateState(
     /** False = money going into the plan (payment); true = money coming back out
      * (refund). */
     val isRefund: Boolean = false,
+)
+
+
+@Stable
+data class InstallmentAdviceUiModel(
+    val usual: InstallmentAdviceOption?,
+    val deadline: InstallmentAdviceOption?,
+    val accelerated: InstallmentAdviceOption?,
+)
+
+@Stable
+data class InstallmentAdviceOption(
+    val weeklyAmount: Amount,
+    val estimatedCompletionDate: Date,
+    val explanation: AdviceExplanation,
 )

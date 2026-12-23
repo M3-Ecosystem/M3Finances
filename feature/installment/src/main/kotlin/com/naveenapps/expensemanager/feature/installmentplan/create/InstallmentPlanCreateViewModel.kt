@@ -156,6 +156,41 @@ class InstallmentPlanCreateViewModel(
     private suspend fun refreshPayments(accountId: String) {
         val payments = getInstallmentPlanPaymentsUseCase.invoke(accountId)
         _state.update { it.copy(payments = payments) }
+        recalculatePaymentAdvice()
+    }
+
+    private fun recalculatePaymentAdvice() {
+        val plan = editingPlan ?: return
+        val current = _state.value
+        val target = numberFormatRepository.parseToDouble(current.targetAmount.value) ?: plan.targetAmount
+        val advice = InstallmentPaymentAdvisor.calculate(
+            targetAmount = target,
+            netPaidAmount = plan.account.amount,
+            deadline = current.deadline,
+            history = current.payments.map {
+                InstallmentPaymentSample(
+                    amount = it.amount.amount,
+                    date = it.date,
+                    isRefund = it.isRefund,
+                )
+            },
+        )
+        fun option(value: InstallmentAdvice?): InstallmentAdviceOption? = value?.let {
+            InstallmentAdviceOption(
+                weeklyAmount = getFormattedAmountUseCase.invoke(it.weeklyAmount, current.currency),
+                estimatedCompletionDate = it.estimatedCompletionDate,
+                explanation = it.explanation,
+            )
+        }
+        _state.update {
+            it.copy(
+                paymentAdvice = InstallmentAdviceUiModel(
+                    usual = option(advice.usual),
+                    deadline = option(advice.deadline),
+                    accelerated = option(advice.accelerated),
+                ),
+            )
+        }
     }
 
     private fun save() {
@@ -239,6 +274,7 @@ class InstallmentPlanCreateViewModel(
                 ),
             )
         }
+        recalculatePaymentAdvice()
     }
 
     private fun closePage() {
@@ -316,11 +352,15 @@ class InstallmentPlanCreateViewModel(
                 it.copy(showDeadlineSelection = false)
             }
 
-            is InstallmentPlanCreateAction.SelectDeadline -> _state.update {
-                it.copy(deadline = action.date, showDeadlineSelection = false)
+            is InstallmentPlanCreateAction.SelectDeadline -> {
+                _state.update { it.copy(deadline = action.date, showDeadlineSelection = false) }
+                recalculatePaymentAdvice()
             }
 
-            InstallmentPlanCreateAction.ClearDeadline -> _state.update { it.copy(deadline = null) }
+            InstallmentPlanCreateAction.ClearDeadline -> {
+                _state.update { it.copy(deadline = null) }
+                recalculatePaymentAdvice()
+            }
 
             InstallmentPlanCreateAction.ToggleCompleted -> _state.update { it.copy(isCompleted = !it.isCompleted) }
 
