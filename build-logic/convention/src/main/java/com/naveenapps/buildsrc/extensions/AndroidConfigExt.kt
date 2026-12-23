@@ -10,7 +10,8 @@ const val TARGET_SDK = 36
 const val COMPILE_SDK: Int = 36
 const val MIN_SDK = 26
 
-const val VERSION_NAME = "1.4.11"
+// CI gives every APK its own version (1.4.<build>); local builds keep the default.
+val VERSION_NAME: String = System.getenv("VERSION_NAME") ?: "1.4.11"
 val versions = VERSION_NAME.split(".")
 val VERSION_CODE = 1000000 * versions[0].toInt() + 1000 * versions[1].toInt() + versions[2].toInt()
 
